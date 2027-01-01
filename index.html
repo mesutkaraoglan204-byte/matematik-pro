@@ -4181,6 +4181,192 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
   setInterval(injectGithubExporter, 1200);
 })();
 </script>
+<script>
+(function() {
+  var SB_URL = "https://supabase.co";
+  var SB_KEY = "sb_publishable_gur4n7xkUQeRT2kmJ5marw_PwYba80h";
+  var SB_HEADERS = {
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  };
+
+  var VIP_KEY = "mp139_vip_expiry";
+  var ADMIN_KEY = "mp_admin_unlocked_v1";
+  var FIRST_DONE_KEY = "mp139_first_exam_completed";
+  var SECRET_SALT = 462027;
+
+  function isVip() { return Number(localStorage.getItem(VIP_KEY) || 0) > Date.now(); }
+  function isAdmin() { return sessionStorage.getItem(ADMIN_KEY) === "1" || localStorage.getItem("mp_admin_mode") === "1"; }
+
+  function syncVipState() {
+    var vipGate = document.getElementById("vipGate");
+    var vipContent = document.getElementById("vipContent");
+    var demoCard = document.getElementById("free-demo-card");
+    if (demoCard) demoCard.style.display = "none";
+
+    if (isVip() || isAdmin()) {
+      if (vipGate) { vipGate.classList.add("hide"); vipGate.style.display = "none"; }
+      if (vipContent) { vipContent.classList.remove("hide"); vipContent.style.display = "block"; }
+      return;
+    }
+
+    if (localStorage.getItem(FIRST_DONE_KEY) === "1") {
+      if (vipGate) { vipGate.classList.remove("hide"); vipGate.style.display = "block"; }
+      if (vipContent) { vipContent.classList.add("hide"); vipContent.style.display = "none"; }
+    } else {
+      if (vipGate) { vipGate.classList.add("hide"); vipGate.style.display = "none"; }
+      if (vipContent) { vipContent.classList.remove("hide"); vipContent.style.display = "block"; }
+    }
+  }
+
+  var tapCount = 0, tapTimer = null;
+  document.addEventListener("click", function(e) {
+    var txt = (e.target && e.target.textContent || "").trim();
+    if (txt.indexOf("Ücretsiz Sürüm") !== -1 || (e.target && e.target.id === "freeVersionBadge")) {
+      tapCount++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function() { tapCount = 0; }, 2000);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        sessionStorage.setItem(ADMIN_KEY, "1");
+        applyAdminVisibility();
+        syncVipState();
+        alert("🔓 Yönetici modu açıldı!");
+      }
+    }
+  }, true);
+
+  function applyAdminVisibility() {
+    var adminPanel = document.getElementById("mpSupabaseAdminBar");
+    if (adminPanel) adminPanel.style.display = isAdmin() ? "block" : "none";
+  }
+
+  async function loadExamsFromSupabase() {
+    try {
+      var res = await fetch(SB_URL + "/rest/v1/mp_exams?select=*&order=created_at.asc", { headers: SB_HEADERS });
+      if (!res.ok) return;
+      var exams = await res.json();
+      renderLiveExamShowcase(exams);
+    } catch (err) {}
+  }
+
+  function renderLiveExamShowcase(exams) {
+    var host = document.getElementById("exams") || document.body;
+    var box = document.getElementById("mpLiveSupabaseShowcase");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "mpLiveSupabaseShowcase";
+      box.style.cssText = "margin:14px 0;padding:14px;border-radius:14px;background:#0f172a;border:1px solid #334155;color:#f8fafc;";
+      var target = document.querySelector("#exams .card") || host;
+      target.parentNode.insertBefore(box, target);
+    }
+
+    if (!exams || !exams.length) {
+      box.innerHTML = "<div style='font-size:13px;color:#94a3b8;'>Henüz canlı deneme yayınlanmadı.</div>";
+      return;
+    }
+
+    var vipActive = isVip() || isAdmin();
+    var html = "<div style='font-weight:700;font-size:15px;margin-bottom:10px;color:#38bdf8;'>📚 Canlı Deneme Sınavları (" + exams.length + " Deneme)</div>";
+    for (var i = 0; i < exams.length; i++) {
+      var ex = exams[i];
+      var locked = ex.is_vip && !vipActive && i > 0;
+      var badge = locked
+        ? "<span style='background:#dc2626;color:#fff;padding:3px 8px;border-radius:8px;font-size:11px;'>🔒 VIP KİLİTLİ</span>"
+        : "<span style='background:#16a34a;color:#fff;padding:3px 8px;border-radius:8px;font-size:11px;'>🎁 ÜCRETSİZ</span>";
+
+      html += "<div style='display:flex;justify-content:space-between;align-items:center;padding:10px;margin-bottom:8px;background:#1e293b;border-radius:10px;border:1px solid " + (locked ? "#7f1d1d" : "#15803d") + ";'>" +
+        "<div><div style='font-weight:600;font-size:14px;'>" + ex.title + "</div>" +
+        "<div style='font-size:12px;color:#94a3b8;'>" + ex.exam_type + " • " + (Array.isArray(ex.questions) ? ex.questions.length : 0) + " Soru</div></div>" +
+        "<div style='display:flex;align-items:center;gap:8px;'>" + badge +
+        "<button data-sb-idx='" + i + "' style='background:" + (locked ? "#f59e0b" : "#2563eb") + ";color:#fff;border:none;padding:7px 12px;border-radius:8px;font-weight:600;cursor:pointer;'>" + (locked ? "Kilidi Aç" : "Çöz") + "</button></div></div>";
+    }
+    box.innerHTML = html;
+
+    var btns = box.querySelectorAll("[data-sb-idx]");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function() {
+        var idx = Number(this.getAttribute("data-sb-idx"));
+        var ex = exams[idx];
+        if (ex.is_vip && !vipActive && idx > 0) {
+          var vipGate = document.getElementById("vipGate");
+          if (vipGate) { vipGate.classList.remove("hide"); vipGate.style.display = "block"; vipGate.scrollIntoView({ behavior: "smooth" }); }
+          alert("🔒 Bu deneme VIP üyelere özeldir.");
+          return;
+        }
+        if (!vipActive) localStorage.setItem(FIRST_DONE_KEY, "1");
+        if (typeof window.OABT_BASE_50 !== "undefined" && Array.isArray(ex.questions) && ex.questions.length) {
+          window.OABT_BASE_50.splice(0, window.OABT_BASE_50.length);
+          for (var k = 0; k < ex.questions.length; k++) window.OABT_BASE_50.push(ex.questions[k]);
+        }
+        var startBtn = document.getElementById("startExam") || document.getElementById("quickOabtExam");
+        if (startBtn) startBtn.click();
+      });
+    }
+  }
+
+  function injectAdminPublisher() {
+    var poolHost = document.getElementById("centralPool") || document.body;
+    if (document.getElementById("mpSupabaseAdminBar")) return;
+    var bar = document.createElement("div");
+    bar.id = "mpSupabaseAdminBar";
+    bar.style.cssText = "display:none;margin:12px 0;padding:14px;border-radius:12px;background:#064e3b;border:1px solid #10b981;color:#ecfdf5;";
+    bar.innerHTML =
+      "<div style='font-weight:700;margin-bottom:8px;'>👑 Yönetici Canlı Yayın Paneli</div>" +
+      "<div style='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;'>" +
+      "<input id='sbExamTitle' placeholder='Deneme Adı' style='flex:1;min-width:150px;padding:8px;border-radius:8px;border:none;color:#0f172a;'>" +
+      "<select id='sbExamType' style='padding:8px;border-radius:8px;border:none;color:#0f172a;'><option value='ÖABT İlkmat'>ÖABT İlkmat</option><option value='TYT'>TYT</option><option value='AYT'>AYT</option><option value='KPSS'>KPSS</option><option value='AGS'>AGS</option></select>" +
+      "<select id='sbExamVip' style='padding:8px;border-radius:8px;border:none;color:#0f172a;'><option value='true'>🔒 VIP Ücretli</option><option value='false'>🎁 Ücretsiz</option></select></div>" +
+      "<button id='sbPublishBtn' style='background:#10b981;color:#022c22;font-weight:700;border:none;padding:10px;border-radius:8px;cursor:pointer;width:100%;'>🚀 Canlı Yayınla</button>" +
+      "<div id='sbPublishStatus' style='font-size:12px;margin-top:6px;'></div>";
+    poolHost.insertBefore(bar, poolHost.firstChild);
+
+    document.getElementById("sbPublishBtn").addEventListener("click", async function() {
+      var title = (document.getElementById("sbExamTitle").value || "").trim() || ("Deneme " + new Date().toLocaleDateString("tr-TR"));
+      var examType = document.getElementById("sbExamType").value;
+      var isVipFlag = document.getElementById("sbExamVip").value === "true";
+      var status = document.getElementById("sbPublishStatus");
+      var pool = [];
+      try { pool = JSON.parse(localStorage.getItem("matProCentralQuestionPoolV1") || "[]"); } catch (e) {}
+      if (!pool.length) { status.textContent = "⚠️ Havuzda soru yok."; return; }
+      status.textContent = "⏳ Yayınlanıyor...";
+      var res = await fetch(SB_URL + "/rest/v1/mp_exams", {
+        method: "POST", headers: SB_HEADERS,
+        body: JSON.stringify({ id: "exam_" + Date.now(), title: title, exam_type: examType, is_vip: isVipFlag, duration: examType === "ÖABT İlkmat" ? 90 : 60, questions: pool })
+      });
+      if (res.ok) { status.textContent = "✅ Canlı yayınlandı!"; loadExamsFromSupabase(); }
+      else { status.textContent = "❌ Hata oluştu."; }
+    });
+  }
+
+  var unlockBtn = document.getElementById("vipUnlockBtn");
+  var codeInput = document.getElementById("vipAccessCode");
+  if (unlockBtn && codeInput) {
+    unlockBtn.addEventListener("click", function(e) {
+      e.stopImmediatePropagation();
+      var raw = (codeInput.value || "").trim().toUpperCase();
+      var parts = raw.split("-");
+      if (parts.length === 4 && parts[0] === "MPRO") {
+        var days = Number(parts[1]), rand = Number(parts[2]);
+        var expected = ((days * 37 + rand + SECRET_SALT) % 9973).toString(36).toUpperCase();
+        if ((days === 30 || days === 90 || days === 365) && parts[3] === expected) {
+          localStorage.setItem(VIP_KEY, String(Date.now() + days * 86400000));
+          syncVipState(); loadExamsFromSupabase();
+          alert("✅ " + days + " günlük VIP açıldı!");
+          return;
+        }
+      }
+      alert("❌ Geçersiz VIP kodu.");
+    }, true);
+  }
+
+  injectAdminPublisher(); applyAdminVisibility(); syncVipState(); loadExamsFromSupabase();
+})();
+</script>
+
+
 
 </body>
 </html>
