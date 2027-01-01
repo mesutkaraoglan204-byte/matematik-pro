@@ -3175,6 +3175,86 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
 <style>
   body { padding-bottom: 110px !important; }
 </style>
+<script>
+(function() {
+  const VIP_KEY = "mp139_vip_expiry";
+  const FREE_USED_KEY = "mp139_free_full_exam_used";
+
+  function applyQualityShowcaseMode() {
+    const isVip = Number(localStorage.getItem(VIP_KEY) || 0) > Date.now();
+    const freeUsed = localStorage.getItem(FREE_USED_KEY) === "1";
+
+    /* 10 soruluk basit tanıtım kartını gizle */
+    const demoCard = document.getElementById("free-demo-card");
+    if (demoCard) demoCard.style.display = "none";
+
+    const vipGate = document.getElementById("vipGate");
+    const vipContent = document.getElementById("vipContent");
+    const clonePanel = document.getElementById("cloneSetPanel");
+    const renewBtn = document.getElementById("renewExam");
+    const quickBtn = document.getElementById("quickOabtExam");
+    const startBtn = document.getElementById("startExam");
+
+    if (vipContent) {
+      vipContent.classList.remove("hide");
+      vipContent.style.display = "block";
+    }
+
+    if (isVip) {
+      if (vipGate) vipGate.style.display = "none";
+      if (clonePanel) clonePanel.style.display = "block";
+    } else {
+      /* Ücretsiz kullanıcı 1 tam deneme hakkını henüz kullanmadıysa vitrini aç */
+      if (!freeUsed) {
+        if (vipGate) vipGate.style.display = "none";
+        if (clonePanel) clonePanel.style.display = "none";
+
+        const markUsedAndLockNext = function() {
+          setTimeout(function() {
+            localStorage.setItem(FREE_USED_KEY, "1");
+            if (renewBtn) {
+              renewBtn.disabled = false;
+              renewBtn.textContent = "🔒 Yeni Deneme Üret (VIP)";
+            }
+          }, 500);
+        };
+
+        if (quickBtn) quickBtn.addEventListener("click", markUsedAndLockNext);
+        if (startBtn) startBtn.addEventListener("click", markUsedAndLockNext);
+      } else {
+        /* 1 ücretsiz tam deneme çözüldüyse VIP şifre kapısını göster */
+        if (vipGate) {
+          vipGate.classList.remove("hide");
+          vipGate.style.display = "block";
+          const statusEl = document.getElementById("vipGateStatus");
+          if (statusEl) {
+            statusEl.textContent = "🎁 Ücretsiz 1 tam deneme hakkını tamamladın. Sınırsız deneme ve 10'lu deneme arşivi için VIP kodunu gir.";
+          }
+        }
+        if (clonePanel) clonePanel.style.display = "none";
+      }
+
+      /* Yenile butonuna basılırsa VIP kapısına yönlendir */
+      if (renewBtn) {
+        renewBtn.addEventListener("click", function(e) {
+          if (Number(localStorage.getItem(VIP_KEY) || 0) <= Date.now()) {
+            e.stopImmediatePropagation();
+            if (vipGate) {
+              vipGate.classList.remove("hide");
+              vipGate.style.display = "block";
+              vipGate.scrollIntoView({ behavior: "smooth" });
+            }
+            alert("Sınırsız yeni deneme üretmek için VIP erişim kodu gereklidir.");
+          }
+        }, true);
+      }
+    }
+  }
+
+  setTimeout(applyQualityShowcaseMode, 400);
+  setInterval(applyQualityShowcaseMode, 2000);
+})();
+</script>
 
 </body>
 </html>
