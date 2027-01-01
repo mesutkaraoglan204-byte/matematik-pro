@@ -3970,6 +3970,118 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
   }, true);
 })();
 </script>
+<script id="mp-pool-and-exam-builder">
+(function() {
+  function injectPoolBuilder() {
+    if (document.getElementById('mpCleanPoolPanel')) return;
+    const toolsArea = document.querySelector('#tab-tools, [data-tab="tools"], #toolsSection') || document.body;
+
+    const panel = document.createElement('div');
+    panel.id = 'mpCleanPoolPanel';
+    panel.style.cssText = 'margin:16px 0;padding:14px;border:1px solid #3b82f6;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:sans-serif;';
+    panel.innerHTML = `
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px;">🗂 Soru Havuzu & VIP Deneme Oluşturucu</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" id="mpRefreshPoolBtn" style="padding:7px 12px;border-radius:8px;border:none;background:#334155;color:#fff;font-weight:600;cursor:pointer;font-size:13px;">🔄 Havuzu Yenile</button>
+        <button type="button" id="mpSelectAllPoolBtn" style="padding:7px 12px;border-radius:8px;border:none;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;font-size:13px;">☑️ Tümünü Seç</button>
+      </div>
+      <div id="mpVisiblePoolList" style="max-height:260px;overflow-y:auto;border:1px solid #1e293b;border-radius:8px;padding:8px;margin-bottom:10px;background:#020617;font-size:13px;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input id="mpNewExamName" type="text" value="deneme-2.js" placeholder="deneme-2.js" style="padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:13px;width:130px;">
+        <button type="button" id="mpDownloadExamJsBtn" style="padding:8px 14px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-weight:700;cursor:pointer;font-size:13px;">📥 Seçili Soruları İndir (.js)</button>
+      </div>
+      <div id="mpPoolBuilderStatus" style="margin-top:8px;font-size:12px;font-weight:600;color:#38bdf8;"></div>
+    `;
+
+    const anchor = Array.from(document.querySelectorAll('h2,h3,div')).find(el => el.textContent && el.textContent.includes('Merkezi Soru Havuzu'));
+    if (anchor && anchor.parentElement) {
+      anchor.parentElement.appendChild(panel);
+    } else {
+      toolsArea.appendChild(panel);
+    }
+
+    function getAllStoredQuestions() {
+      let found = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        try {
+          const data = JSON.parse(localStorage.getItem(key));
+          if (Array.isArray(data) && data.length > 0 && (data[0].text || data[0].question || data[0].soru || data[0].q)) {
+            found = found.concat(data);
+          }
+        } catch (e) {}
+      }
+      return found;
+    }
+
+    function renderVisiblePool() {
+      const listEl = document.getElementById('mpVisiblePoolList');
+      const questions = getAllStoredQuestions();
+      if (!questions.length) {
+        listEl.innerHTML = '<div style="opacity:0.7;padding:8px;">Havuzda henüz kayıtlı soru yok. Yukarıdan elle, kamerayla veya yapay zekâyla soru ekledikten sonra "Havuzu Yenile"ye bas.</div>';
+        return;
+      }
+      listEl.innerHTML = questions.map((q, idx) => {
+        const title = (q.text || q.question || q.soru || q.q || 'Soru ' + (idx + 1)).slice(0, 95);
+        return `
+          <label style="display:flex;align-items:flex-start;gap:8px;padding:6px;border-bottom:1px solid #1e293b;cursor:pointer;">
+            <input type="checkbox" class="mp-pool-chk" data-idx="${idx}" style="margin-top:3px;">
+            <span><b>#${idx + 1}:</b> ${title}...</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('mpRefreshPoolBtn').onclick = renderVisiblePool;
+    document.getElementById('mpSelectAllPoolBtn').onclick = () => {
+      document.querySelectorAll('.mp-pool-chk').forEach(c => { c.checked = true; });
+    };
+
+    document.getElementById('mpDownloadExamJsBtn').onclick = () => {
+      const all = getAllStoredQuestions();
+      const selectedIdxs = Array.from(document.querySelectorAll('.mp-pool-chk:checked')).map(c => Number(c.dataset.idx));
+      const status = document.getElementById('mpPoolBuilderStatus');
+
+      if (!selectedIdxs.length) {
+        status.style.color = '#f87171';
+        status.textContent = '⚠️ Önce listeden en az 1 soru işaretle.';
+        return;
+      }
+
+      const chosen = selectedIdxs.map(i => all[i]).filter(Boolean);
+      let fname = (document.getElementById('mpNewExamName').value || 'deneme-2.js').trim();
+      if (!fname.endsWith('.js')) fname += '.js';
+
+      const examObj = {
+        id: fname.replace('.js', ''),
+        title: fname.replace('.js', '').toUpperCase() + ' (VIP)',
+        isVip: true,
+        duration: chosen.length * 2,
+        questions: chosen.map(q => ({
+          q: q.text || q.question || q.soru || q.q || '',
+          opts: q.options || q.siklar || q.opts || ['A', 'B', 'C', 'D', 'E'],
+          ans: Number(q.answer ?? q.ans ?? 0),
+          sol: q.solution || q.sol || ''
+        }))
+      };
+
+      const content = `window.MP139_EXAMS = window.MP139_EXAMS || [];\nwindow.MP139_EXAMS.push(${JSON.stringify(examObj, null, 2)});\n`;
+      const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+
+      status.style.color = '#4ade80';
+      status.textContent = `✅ ${chosen.length} soru "${fname}" olarak indirildi! GitHub'a yükleyip deneme-listesi.js içine adını ekle.`;
+    };
+
+    renderVisiblePool();
+  }
+
+  setTimeout(injectPoolBuilder, 600);
+})();
+</script>
 
 </body>
 </html>
