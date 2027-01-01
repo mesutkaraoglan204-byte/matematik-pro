@@ -3105,6 +3105,76 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
 })();
 </script>
 <iframe src="Matematik_Pro_v139_Tam_Eklenti_Paketi.html" style="width:100%;height:950px;border:none;"></iframe>
+<script>
+(function() {
+  const SECRET_SALT = 462027;
+  const VIP_KEY = "mp139_vip_expiry";
+
+  function checkAndSyncVip() {
+    const exp = Number(localStorage.getItem(VIP_KEY) || 0);
+    const isVip = exp > Date.now();
+    const vipGate = document.getElementById("vipGate");
+    const vipContent = document.getElementById("vipContent");
+    if (vipGate && vipContent) {
+      if (isVip) {
+        vipGate.classList.add("hide");
+        vipGate.style.display = "none";
+        vipContent.classList.remove("hide");
+        vipContent.style.display = "block";
+      } else {
+        vipGate.classList.remove("hide");
+        vipGate.style.display = "block";
+        vipContent.classList.add("hide");
+        vipContent.style.display = "none";
+      }
+    }
+  }
+
+  /* Yukarıdaki eski VIP kutusunu da yeni süreli şifre sistemine bağla */
+  const oldBtn = document.getElementById("vipUnlockBtn");
+  const oldInput = document.getElementById("vipAccessCode");
+  const oldStatus = document.getElementById("vipGateStatus");
+
+  if (oldBtn && oldInput) {
+    oldBtn.addEventListener("click", function(e) {
+      e.stopImmediatePropagation();
+      const raw = (oldInput.value || "").trim().toUpperCase();
+      const parts = raw.split("-");
+      if (parts.length === 4 && parts[0] === "MPRO") {
+        const days = Number(parts[1]);
+        const rand = Number(parts[2]);
+        const expected = ((days * 37 + rand + SECRET_SALT) % 9973).toString(36).toUpperCase();
+        if ([30, 90, 365].includes(days) && parts[3] === expected) {
+          localStorage.setItem(VIP_KEY, String(Date.now() + days * 86400000));
+          if (oldStatus) oldStatus.textContent = "✅ " + days + " günlük VIP erişimi aktif edildi!";
+          checkAndSyncVip();
+          return;
+        }
+      }
+      if (oldStatus) oldStatus.textContent = "❌ Geçersiz VIP kodu. Lütfen size verilen MPRO-... kodunu girin.";
+    }, true);
+  }
+
+  /* Ücretsiz tanıtım denemesi butonunu garantiye al */
+  const startFreeBtn = document.getElementById("startFreeDemo");
+  const freeWs = document.getElementById("freeDemoWorkspace");
+  if (startFreeBtn && freeWs) {
+    startFreeBtn.addEventListener("click", function() {
+      freeWs.classList.remove("hide");
+      freeWs.style.display = "block";
+      freeWs.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  /* Alttaki iframe içinden VIP şifresi girildiğinde üst tarafı anında aç */
+  window.addEventListener("storage", checkAndSyncVip);
+  setInterval(checkAndSyncVip, 1500);
+  checkAndSyncVip();
+})();
+</script>
+<style>
+  body { padding-bottom: 110px !important; }
+</style>
 
 </body>
 </html>
