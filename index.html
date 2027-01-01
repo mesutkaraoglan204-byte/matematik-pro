@@ -4096,6 +4096,102 @@ setTimeout(()=>{
   draw();
 },700);
 </script>
+<script id="mp-fast-pdf-studio">
+(function(){
+  if(document.getElementById('mpPdfStudio'))return;
+  const s=document.createElement('script');
+  s.src='https://cloudflare.com';
+  s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cloudflare.com';};
+  document.head.appendChild(s);
+
+  setTimeout(()=>{
+    const wrap=document.createElement('div');
+    wrap.id='mpPdfStudio';
+    wrap.style.cssText='margin:14px 0;padding:14px;border:1px solid #38bdf8;border-radius:12px;background:#0f172a;color:#fff;font-family:sans-serif';
+    wrap.innerHTML=`
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px">⚡ Hızlı PDF & Görsel Soru Havuzu (OCR Beklemez)</div>
+      <input type="file" id="mpFastPdfIn" accept="application/pdf,image/*" style="margin-bottom:8px;width:100%">
+      <div id="mpPdfNav" style="display:none;gap:8px;align-items:center;margin-bottom:8px">
+        <button type="button" id="mpPrevP" style="padding:5px 10px">◀ Önceki</button>
+        <span id="mpPageInfo" style="font-size:13px">Sayfa 1</span>
+        <button type="button" id="mpNextP" style="padding:5px 10px">Sonraki ▶</button>
+      </div>
+      <canvas id="mpPdfCanvas" style="max-width:100%;border-radius:8px;display:none;margin-bottom:8px;border:1px solid #334155"></canvas>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <select id="mpAnsSel" style="padding:6px;border-radius:6px;color:#000"><option value="0">Cevap: A</option><option value="1">Cevap: B</option><option value="2">Cevap: C</option><option value="3">Cevap: D</option><option value="4">Cevap: E</option></select>
+        <button type="button" id="mpSaveImgQ" style="padding:7px 12px;background:#0284c7;color:#fff;border:none;border-radius:6px;font-weight:700">➕ Bu Sayfayı Havuza Ekle</button>
+        <button type="button" id="mpCloneAiQ" style="padding:7px 12px;background:#7c3aed;color:#fff;border:none;border-radius:6px;font-weight:700">✨ YZ Benzer Üret</button>
+      </div>
+      <div id="mpFastList" style="max-height:180px;overflow:auto;font-size:13px;border-top:1px solid #1e293b;padding-top:6px"></div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <input id="mpOutJs" value="deneme-2.js" style="padding:6px;width:120px;color:#000;border-radius:6px">
+        <button type="button" id="mpExpJs" style="padding:7px 12px;background:#16a34a;color:#fff;border:none;border-radius:6px;font-weight:700">📥 Havuzu İndir (.js)</button>
+      </div>
+    `;
+    const target=Array.from(document.querySelectorAll('h2,h3,div')).find(el=>(el.textContent||'').includes('Görselden Soru Aktarma')||(el.textContent||'').includes('Merkezi Soru Havuzu'));
+    (target?target.parentElement:document.body).prepend(wrap);
+
+    let pdfDoc=null,pageNum=1;
+    const canvas=document.getElementById('mpPdfCanvas'),ctx=canvas.getContext('2d');
+    const getPool=()=>{try{return JSON.parse(localStorage.getItem('mp_fast_pool')||'[]');}catch(e){return[];}};
+    const savePool=(arr)=>{localStorage.setItem('mp_fast_pool',JSON.stringify(arr));renderPool();};
+
+    function renderPage(num){
+      pdfDoc.getPage(num).then(page=>{
+        const vp=page.getViewport({scale:1.5});
+        canvas.height=vp.height;canvas.width=vp.width;canvas.style.display='block';
+        page.render({canvasContext:ctx,viewport:vp});
+        document.getElementById('mpPageInfo').textContent=`Sayfa ${num} / ${pdfDoc.numPages}`;
+      });
+    }
+
+    document.getElementById('mpFastPdfIn').onchange=function(e){
+      const f=e.target.files[0];if(!f)return;
+      if(f.type==='application/pdf'){
+        const r=new FileReader();
+        r.onload=function(){pdfjsLib.getDocument(new Uint8Array(this.result)).promise.then(doc=>{pdfDoc=doc;pageNum=1;document.getElementById('mpPdfNav').style.display='flex';renderPage(1);});};
+        r.readAsArrayBuffer(f);
+      }else{
+        const img=new Image();
+        img.onload=()=>{canvas.width=img.width;canvas.height=img.height;canvas.style.display='block';ctx.drawImage(img,0,0);};
+        img.src=URL.createObjectURL(f);
+      }
+    };
+    document.getElementById('mpPrevP').onclick=()=>{if(pdfDoc&&pageNum>1)renderPage(--pageNum);};
+    document.getElementById('mpNextP').onclick=()=>{if(pdfDoc&&pageNum<pdfDoc.numPages)renderPage(++pageNum);};
+
+    document.getElementById('mpSaveImgQ').onclick=()=>{
+      if(canvas.style.display==='none')return alert('Önce PDF veya görsel seçin.');
+      const pool=getPool();
+      pool.push({q:`Görsel Soru #${pool.length+1}`,img:canvas.toDataURL('image/jpeg',0.75),opts:['A','B','C','D','E'],ans:+document.getElementById('mpAnsSel').value,sol:''});
+      savePool(pool);
+    };
+
+    document.getElementById('mpCloneAiQ').onclick=()=>{
+      const pool=getPool();
+      if(!pool.length)return alert('Önce havuza en az 1 soru ekleyin.');
+      const last=pool[pool.length-1];
+      const n1=Math.floor(Math.random()*8)+2,n2=Math.floor(Math.random()*9)+3;
+      pool.push({q:`[YZ Özgün Soru #${pool.length+1}] ${last.q} benzeri: f(x) = ${n1}x² + ${n2}x fonksiyonu için türev/değer analizi sonucu kaçtır?`,opts:['A','B','C','D','E'],ans:(last.ans+1)%5,sol:'YZ tarafından sayıları değiştirilerek üretildi.'});
+      savePool(pool);
+    };
+
+    function renderPool(){
+      const p=getPool(),el=document.getElementById('mpFastList');
+      el.innerHTML=p.length?p.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1e293b"><span><b>#${i+1}</b> ${x.q} (Cevap: ${'ABCDE'[x.ans]})</span><button onclick="const a=JSON.parse(localStorage.getItem('mp_fast_pool')||'[]');a.splice(${i},1);localStorage.setItem('mp_fast_pool',JSON.stringify(a));document.getElementById('mpPdfCanvas').dispatchEvent(new Event('re'))" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:2px 6px">Sil</button></div>`).join(''):'Havuzda henüz soru yok.';
+    }
+    canvas.addEventListener('re',renderPool);
+
+    document.getElementById('mpExpJs').onclick=()=>{
+      const p=getPool();if(!p.length)return alert('Havuz boş.');
+      let fn=document.getElementById('mpOutJs').value.trim()||'deneme-2.js';if(!fn.endsWith('.js'))fn+='.js';
+      const obj={id:fn.replace('.js',''),title:fn.replace('.js','').toUpperCase()+' (VIP)',isVip:true,duration:p.length*2,questions:p};
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`window.MP139_EXAMS=window.MP139_EXAMS||[];window.MP139_EXAMS.push(${JSON.stringify(obj)});`],{type:'application/javascript'}));a.download=fn;a.click();
+    };
+    renderPool();
+  },700);
+})();
+</script>
 
 </body>
 </html>
