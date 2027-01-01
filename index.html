@@ -3536,6 +3536,187 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
 })();
 </script>
 <!-- ==================== /DENEME SONU VİDEO ÇÖZÜM & TEK TIKLA HATA DEFTERİ ==================== -->
+<!-- ==================== EKSİZSİZ ÇOK DİLLİ AKILLI SESLİ OKUMA MOTORU ==================== -->
+<style>
+  #mp139-global-tts {
+    position: fixed !important;
+    right: 10px !important;
+    top: 42% !important;
+    z-index: 2147483647 !important;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #mp139-tts-fab {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid #38bdf8;
+    background: #0f172a;
+    color: #38bdf8;
+    font-size: 20px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #mp139-tts-drawer {
+    display: none;
+    margin-top: 6px;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+    border-radius: 12px;
+    padding: 10px;
+    width: 185px;
+    color: #f8fafc;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  }
+  #mp139-tts-drawer.open { display: block; }
+  #mp139-tts-drawer select, #mp139-tts-drawer button {
+    width: 100%;
+    margin-top: 6px;
+    padding: 6px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+  }
+  #mp139-tts-drawer select {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+  }
+  .mp139-tts-row { display: flex; gap: 4px; }
+  .mp139-tts-row button {
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    background: #38bdf8;
+    color: #082f49;
+  }
+  .mp139-tts-row button.stop { background: #ef4444; color: #fff; }
+</style>
+
+<div id="mp139-global-tts">
+  <button type="button" id="mp139-tts-fab" title="Sesli Okuma">🔊</button>
+  <div id="mp139-tts-drawer">
+    <strong style="font-size:0.78rem;color:#38bdf8;">Sesli Okuma & Dil</strong>
+    <select id="mp139-tts-lang">
+      <option value="tr-TR">🇹🇷 Türkçe</option>
+      <option value="en-US">🇬🇧 English</option>
+      <option value="de-DE">🇩🇪 Deutsch</option>
+      <option value="fr-FR">🇫🇷 Français</option>
+      <option value="ar-SA">🇸🇦 العربية</option>
+      <option value="ru-RU">🇷🇺 Русский</option>
+      <option value="es-ES">🇪🇸 Español</option>
+      <option value="it-IT">🇮🇹 Italiano</option>
+      <option value="az-AZ">🇦🇿 Azərbaycan</option>
+      <option value="ja-JP">🇯🇵 日本語</option>
+      <option value="ko-KR">🇰🇷 한국어</option>
+    </select>
+    <select id="mp139-tts-rate">
+      <option value="1">Hız: Normal (1x)</option>
+      <option value="0.85">Hız: Yavaş (0.85x)</option>
+      <option value="1.25">Hız: Hızlı (1.25x)</option>
+    </select>
+    <div class="mp139-tts-row">
+      <button type="button" id="mp139-tts-play">▶ Oku</button>
+      <button type="button" id="mp139-tts-pause">⏸</button>
+      <button type="button" id="mp139-tts-stop" class="stop">■</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  /* 1. Eski sesli okuma çubuğunu otomatik gizle */
+  function hideOldTtsBar() {
+    document.querySelectorAll("div, aside, section").forEach(el => {
+      if (el.id === "mp139-global-tts" || el.closest("#mp139-global-tts")) return;
+      const st = window.getComputedStyle(el);
+      if ((st.position === "fixed" || st.position === "sticky") &&
+          el.querySelectorAll("select").length >= 2 &&
+          el.querySelectorAll("button").length >= 3) {
+        el.style.display = "none";
+      }
+    });
+  }
+  setTimeout(hideOldTtsBar, 300);
+  setInterval(hideOldTtsBar, 1500);
+
+  /* 2. Cihazdaki tüm ekstra dilleri otomatik listeye ekle */
+  function loadAllDeviceVoices() {
+    if (!("speechSynthesis" in window)) return;
+    const sel = document.getElementById("mp139-tts-lang");
+    const voices = window.speechSynthesis.getVoices();
+    if (!sel || !voices.length) return;
+    const seen = new Set(Array.from(sel.options).map(o => o.value.toLowerCase()));
+    voices.forEach(v => {
+      const code = (v.lang || "").toLowerCase();
+      if (code && !seen.has(code)) {
+        seen.add(code);
+        const opt = document.createElement("option");
+        opt.value = v.lang;
+        opt.textContent = v.name + " (" + v.lang + ")";
+        sel.appendChild(opt);
+      }
+    });
+  }
+  if ("speechSynthesis" in window) {
+    loadAllDeviceVoices();
+    window.speechSynthesis.onvoiceschanged = loadAllDeviceVoices;
+  }
+
+  const fab = document.getElementById("mp139-tts-fab");
+  const drawer = document.getElementById("mp139-tts-drawer");
+  const playBtn = document.getElementById("mp139-tts-play");
+  const pauseBtn = document.getElementById("mp139-tts-pause");
+  const stopBtn = document.getElementById("mp139-tts-stop");
+
+  if (!fab || !drawer) return;
+
+  fab.addEventListener("click", function() {
+    drawer.classList.toggle("open");
+  });
+
+  /* 3. Önce parmakla seçilen metni, yoksa sadece aktif soruyu oku */
+  function getSmartText() {
+    const selected = window.getSelection().toString().trim();
+    if (selected) return selected;
+
+    const activePage = document.querySelector(".page:not(.hide)") || document.body;
+    const qHost = activePage.querySelector("#examQuestionHost, #freeDemoQuestionHost, #mp139ExtraQuizHost");
+    const raw = (qHost && qHost.innerText.trim()) || activePage.innerText.trim();
+    return raw.replace(/\s+/g, " ").slice(0, 3500);
+  }
+
+  playBtn.addEventListener("click", function() {
+    if (!("speechSynthesis" in window)) return;
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const text = getSmartText();
+    if (!text) return;
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = document.getElementById("mp139-tts-lang").value;
+    utter.rate = Number(document.getElementById("mp139-tts-rate").value || 1);
+    window.speechSynthesis.speak(utter);
+  });
+
+  pauseBtn.addEventListener("click", function() {
+    if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+      window.speechSynthesis.pause();
+    }
+  });
+
+  stopBtn.addEventListener("click", function() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  });
+})();
+</script>
+<!-- ==================== /EKSİZSİZ ÇOK DİLLİ AKILLI SESLİ OKUMA MOTORU ==================== -->
 
 </body>
 </html>
