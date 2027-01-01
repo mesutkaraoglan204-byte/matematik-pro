@@ -4082,6 +4082,20 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
   setTimeout(injectPoolBuilder, 600);
 })();
 </script>
+<script id="mp-final-pool">
+setTimeout(()=>{
+  if(document.getElementById('mpBox'))return;
+  const box=document.createElement('div');box.id='mpBox';box.style.cssText='margin:14px 0;padding:12px;border:1px solid #3b82f6;border-radius:10px;background:#0f172a;color:#fff;font-family:sans-serif';
+  box.innerHTML='<b>🗂 Havuz & VIP Deneme İndirici</b> <button id="mpRef" style="margin-left:8px;padding:4px 8px">Yenile</button><div id="mpLst" style="max-height:200px;overflow:auto;margin:8px 0"></div><input id="mpFn" value="deneme-2.js" style="padding:5px;width:120px;color:#000"> <button id="mpDl" style="padding:6px 10px;background:#16a34a;color:#fff;border:none;border-radius:6px">📥 İndir (.js)</button>';
+  const t=Array.from(document.querySelectorAll('h2,h3,div')).find(el=>(el.textContent||'').includes('Merkezi Soru Havuzu'));
+  (t?t.parentElement:document.body).appendChild(box);
+  const getQ=()=>{let a=[];for(let i=0;i<localStorage.length;i++){try{const d=JSON.parse(localStorage.getItem(localStorage.key(i)));if(Array.isArray(d)&&d[0]&&(d[0].text||d[0].question||d[0].soru||d[0].q))a=a.concat(d);}catch(e){}}return a;};
+  const draw=()=>{const l=document.getElementById('mpLst'),q=getQ();l.innerHTML=q.length?q.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1e293b"><label><input type="checkbox" class="mpc" data-i="${i}"> #${i+1} ${(x.text||x.question||x.soru||x.q||'').slice(0,55)}</label><button class="mpd" data-i="${i}" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:2px 6px">Sil</button></div>`).join(''):'Havuz boş.';l.querySelectorAll('.mpd').forEach(b=>b.onclick=()=>{const idx=+b.dataset.i;for(let i=0;i<localStorage.length;i++){try{const k=localStorage.key(i),d=JSON.parse(localStorage.getItem(k));if(Array.isArray(d)&&d.length>idx&&(d[0].text||d[0].question||d[0].soru||d[0].q)){d.splice(idx,1);localStorage.setItem(k,JSON.stringify(d));break;}}catch(e){}}draw();});};
+  document.getElementById('mpRef').onclick=draw;
+  document.getElementById('mpDl').onclick=()=>{const all=getQ(),sel=Array.from(document.querySelectorAll('.mpc:checked')).map(c=>all[+c.dataset.i]).filter(Boolean);if(!sel.length)return alert('Soru seçin');let fn=document.getElementById('mpFn').value.trim()||'deneme-2.js';if(!fn.endsWith('.js'))fn+='.js';const obj={id:fn.replace('.js',''),title:fn.replace('.js','').toUpperCase(),isVip:true,duration:sel.length*2,questions:sel.map(q=>({q:q.text||q.question||q.soru||q.q||'',opts:q.options||q.siklar||q.opts||['A','B','C','D','E'],ans:+(q.answer??q.ans??0),sol:q.solution||q.sol||''}))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`window.MP139_EXAMS=window.MP139_EXAMS||[];window.MP139_EXAMS.push(${JSON.stringify(obj)});`],{type:'application/javascript'}));a.download=fn;a.click();};
+  draw();
+},700);
+</script>
 
 </body>
 </html>
