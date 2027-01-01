@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Matematik Pro v140 - ÖABT • AYT • TYT</title>
+<meta name="theme-color" content="#0b1120">
+<script src="deneme-listesi.js"></script>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #131c31;
+    --card-2: #1a2540;
+    --border: #253352;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --accent: #06b6d4;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0 0 84px 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5;
+  }
+  .hide { display: none !important; }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 17, 32, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { font-weight: 800; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+  .badge-free {
+    background: rgba(245, 158, 11, 0.18); color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    cursor: pointer; user-select: none;
+  }
+  .badge-vip {
+    background: rgba(16, 185, 129, 0.2); color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.22);
+  }
+  .card-title { font-size: 16px; font-weight: 800; margin: 0 0 8px 0; display: flex; align-items: center; gap: 8px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: #0d1526; color: var(--text);
+    font-size: 14px; margin-bottom: 10px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+  button {
+    border: none; border-radius: 11px; padding: 11px 15px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.08s ease, opacity 0.15s;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #0891b2); color: #fff; width: 100%; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #111827; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-yt { background: #dc2626; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1; min-width: 120px; }
+
+  /* Bottom Navigation */
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: #0d1526; border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 6px 8px;
+  }
+  .nav-btn {
+    background: transparent; color: var(--muted);
+    flex-direction: column; padding: 6px 4px; border-radius: 10px;
+    font-size: 11px; font-weight: 700; gap: 3px;
+  }
+  .nav-btn.active { background: #06b6d4; color: #081226; }
+
+  /* Flashcards */
+  .flashcard {
+    background: linear-gradient(145deg, #16223b, #0f172a);
+    border: 1px solid #334155; border-radius: 14px;
+    padding: 22px 16px; text-align: center; min-height: 150px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; margin: 10px 0;
+  }
+  .flash-tag { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+  .flash-body { font-size: 16px; font-weight: 700; }
+
+  /* Exam & Options */
+  .exam-header-bar {
+    position: sticky; top: 53px; z-index: 40;
+    background: #131c31; border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .timer-pill { background: rgba(239,68,68,0.18); color: #fca5a5; padding: 4px 10px; border-radius: 8px; font-weight: 800; font-family: monospace; font-size: 15px; }
+  .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .q-img { max-width: 100%; border-radius: 10px; margin: 8px 0; border: 1px solid var(--border); }
+  .opt-btn {
+    width: 100%; text-align: left; justify-content: flex-start;
+    background: #0d1526; color: var(--text); border: 1px solid var(--border);
+    padding: 10px 12px; margin-bottom: 7px; border-radius: 10px; font-weight: 500;
+  }
+  .opt-btn.selected { border-color: var(--accent); background: rgba(6, 182, 212, 0.16); font-weight: 700; }
+  .opt-btn.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.22); }
+  .opt-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.22); }
+
+  /* Pool items */
+  .mpq-item {
+    background: #0d1526; border: 1px solid var(--border);
+    border-radius: 12px; padding: 11px; margin-bottom: 9px;
+  }
+  .mpq-top { display: flex; align-items: flex-start; gap: 10px; }
+  .mpq-top input[type="checkbox"] { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--accent); }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--card-2); color: var(--accent); font-weight: 700; margin-right: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">📐 Matematik Pro <span style="font-size:11px;color:var(--muted);font-weight:600;">v140</span></div>
+  <div>
+    <span id="statusBadge" class="badge-free" title="Yönetici paneli için 5 kez dokun">Ücretsiz Sürüm</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ==================== 1. ANA SAYFA ==================== -->
+  <section id="tab-home" class="tab-section">
+    <div class="card">
+      <div class="card-title">🎯 ÖABT İlköğretim Matematik • AYT • TYT</div>
+      <p class="muted" style="margin:0 0 10px 0;">
+        50 soruluk ÖABT alan denemeleri, formül flash kartları, sanal çalışma defteri ve video çözüm bağlantıları tek uygulamada.
+      </p>
+      <div class="row">
+        <button class="btn-primary" onclick="switchTab('study')">📝 Denemelere Geç</button>
+        <button class="btn-ghost" onclick="switchTab('learn')">🃏 Flash Kartlar</button>
+      </div>
+    </div>
+
+    <!-- Gizli Yönetici VIP Kod Üretici (Ücretsiz Sürüm rozetine 5 kez basınca açılır) -->
+    <div id="adminSecretPanel" class="card hide" style="border-color: var(--warning);">
+      <div class="card-title" style="color:#fbbf24;">🔐 Yönetici VIP Kod Üretici</div>
+      <p class="muted">Öğrencilere satacağın süreli veya sınırsız erişim kodlarını buradan üret. (Sadece sen 5 kez dokunduğunda görünür.)</p>
+      <div class="row">
+        <select id="adminCodeDays">
+          <option value="30">30 Günlük VIP</option>
+          <option value="90">90 Günlük VIP</option>
+          <option value="365">1 Yıllık VIP</option>
+          <option value="3650">Sınırsız VIP</option>
+        </select>
+        <button class="btn-warning" onclick="generateAdminVipCode()">✨ Yeni VIP Kodu Üret</button>
+      </div>
+      <div id="adminGeneratedBox" class="hide" style="margin-top:10px;padding:10px;background:#0d1526;border-radius:10px;border:1px dashed var(--warning);">
+        <div class="muted">Oluşturulan Erişim Kodu:</div>
+        <div id="adminCodeOutput" style="font-size:18px;font-weight:800;color:#fbbf24;letter-spacing:1px;margin:4px 0;"></div>
+        <button class="btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="copyAdminCode()">📋 Kodu Kopyala</button>
+      </div>
+    </div>
+
+    <!-- Hızlı İstatistik -->
+    <div class="card">
+      <div class="card-title">📊 Çalışma Özeti</div>
+      <div class="row" style="text-align:center;">
+        <div style="background:#0d1526;padding:10px;border-radius:10px;">
+          <div class="muted">Havuzdaki Soru</div>
+          <div id="homePoolCount" style="font-size:20px;font-weight:800;color:var(--accent);">0</div>
+        </div>
+        <div style="background:#0d1526;padding:10px;border-radius:10px;">
+          <div class="muted">Çözülen Deneme</div>
+          <div id="homeSolvedCount" style="font-size:20px;font-weight:800;color:var(--success);">0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. ÖĞRENME (FLASH KARTLAR & DEFTER) ==================== -->
+  <section id="tab-learn" class="tab-section hide">
+    <div class="card">
+      <div class="card-title">🃏 ÖABT & AYT Formül Flash Kartları</div>
+      <div class="row">
+        <select id="flashCategoryFilter" onchange="renderFlashcard()">
+          <option value="ALL">Tüm Konular (Analiz, Cebir, Geometri, Olasılık)</option>
+          <option value="Analiz">Analiz & Diferansiyel Denklemler</option>
+          <option value="Cebir">Soyut Cebir & Lineer Cebir</option>
+          <option value="Geometri">Analitik Geometri</option>
+          <option value="Olasılık">Olasılık & İstatistik</option>
+        </select>
+      </div>
+      <div id="flashcardBox" class="flashcard" onclick="flipFlashcard()">
+        <div id="flashTag" class="flash-tag">ANALİZ</div>
+        <div id="flashText" class="flash-body">Kart yükleniyor...</div>
+        <div class="muted" style="margin-top:10px;font-size:11px;">(Cevabı / Formülü görmek için dokun)</div>
+      </div>
+      <div class="row">
+        <button class="btn-ghost" onclick="prevFlashcard()">⬅️ Önceki</button>
+        <button class="btn-ghost" onclick="speakFlashcard()">🔊 Sesli Oku</button>
+        <button class="btn-primary" onclick="nextFlashcard()">Sonraki ➡️</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📓 Sanal Çalışma Defteri</div>
+      <p class="muted">Denemelerde çıkardığın kritik notları ve taktikleri buraya kaydet.</p>
+      <textarea id="virtualNotebook" rows="5" placeholder="Örn: Rolle teoremi şartları: [a,b]'de sürekli, (a,b)'de türevlenebilir ve f(a)=f(b)..."></textarea>
+      <button class="btn-success" style="width:100%;" onclick="saveNotebook()">💾 Notu Kaydet</button>
+      <div id="notebookStatus" class="muted" style="margin-top:6px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. ÇALIŞMA (DENEMELER & VIP ALAN) ==================== -->
+  <section id="tab-study" class="tab-section hide">
+    <!-- Deneme Seçim & VIP Kilidi (Kendi kendine geçiş yapmayan sabit yapı) -->
+    <div id="studyLobby">
+      <div class="card">
+        <div class="card-title">🆓 Ücretsiz Tanıtım Denemesi</div>
+        <p class="muted">Herkese açık örnek ÖABT alan tarama denemesi.</p>
+        <button class="btn-primary" onclick="startBuiltInDemo()">▶️ Tanıtım Denemesini Başlat</button>
+      </div>
+
+      <!-- VIP Erişim Kilidi -->
+      <div id="vipGate" class="card" style="border-color: rgba(59,130,246,0.5);">
+        <span class="pill" style="background:rgba(245,158,11,0.2);color:#fbbf24;">🔒 VIP ALAN</span>
+        <div class="card-title" style="margin-top:6px;">Ücretli Denemeler ve Gelişmiş İçerikler</div>
+        <p class="muted">VIP deneme paketlerini açmak için erişim kodunu gir.</p>
+        <input type="text" id="vipCodeInput" placeholder="Erişim kodunu gir (Örn: MPVIP-...)">
+        <button class="btn-primary" onclick="unlockVipWithCode()">🔓 VIP Alanını Aç</button>
+        <div id="vipGateMsg" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <!-- VIP İçerik Alanı (Sadece VIP aktifse görünür) -->
+      <div id="vipContent" class="card hide" style="border-color: var(--success);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="badge-vip">✅ VIP ERİŞİM AKTİF</span>
+          <span id="vipExpiryText" class="muted" style="font-size:11px;"></span>
+        </div>
+        <div class="card-title">📚 VIP Deneme Paketleri</div>
+        <div id="vipExamListContainer"></div>
+      </div>
+
+      <!-- Havuzdan Seçili Sorularla Anında Çözüm -->
+      <div class="card">
+        <div class="card-title">⚡ Havuzdaki Seçili Soruları Çöz</div>
+        <p class="muted">Araçlar sekmesindeki Merkezi Soru Havuzu'ndan işaretlediğin soruları deneme olarak başlatır.</p>
+        <button class="btn-ghost" style="width:100%;" onclick="startSelectedPoolExam()">📝 Seçili Soruları Getir ve Başlat</button>
+        <div id="poolExamNotice" class="muted" style="margin-top:8px;color:#fbbf24;"></div>
+      </div>
+    </div>
+
+    <!-- Aktif Sınav Ekranı -->
+    <div id="activeExamView" class="hide">
+      <div class="exam-header-bar">
+        <div>
+          <div id="activeExamTitle" style="font-weight:800;font-size:14px;">Deneme Sınavı</div>
+          <div id="activeExamProgress" class="muted" style="font-size:12px;">0 / 0 İşaretli</div>
+        </div>
+        <div class="timer-pill" id="examTimerDisplay">90:00</div>
+      </div>
+
+      <div id="examQuestionsContainer"></div>
+
+      <div class="card">
+        <button class="btn-success" style="width:100%;font-size:15px;" onclick="finishExam()">🏁 Denemeyi Bitir ve Sonucu Gör</button>
+      </div>
+    </div>
+
+    <!-- Sınav Sonuç Ekranı & YouTube'da Çöz -->
+    <div id="examResultView" class="hide">
+      <div class="card" style="border-color:var(--accent);">
+        <div class="card-title">🏆 Deneme Sonuç Karnesi</div>
+        <div id="resultSummaryStats" style="margin:10px 0;"></div>
+        <div class="row" style="margin-top:10px;">
+          <a id="youtubeSolveLink" class="btn-yt" href="https://www.youtube.com" target="_blank" rel="noopener">▶️ YouTube'da Çöz / Video Çözüm</a>
+          <button class="btn-ghost" onclick="exitExamToLobby()">⬅️ Denemelere Dön</button>
+        </div>
+      </div>
+      <div id="resultReviewContainer"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. ARAÇLAR (MERKEZİ SORU HAVUZU & .JS ÜRETİCİ) ==================== -->
+  <section id="tab-tools" class="tab-section hide">
+    <div class="card">
+      <div class="card-title">➕ Havuza Özgün Soru Ekle</div>
+      <p class="muted">Telif sorunu olmaması için kendi hazırladığın özgün soruları veya şekil/üçgen görsellerini ekle.</p>
+      <select id="newQTopic">
+        <option value="Analiz">Analiz</option>
+        <option value="Cebir">Soyut / Lineer Cebir</option>
+        <option value="Analitik Geometri">Analitik Geometri</option>
+        <option value="Olasılık ve İstatistik">Olasılık ve İstatistik</option>
+        <option value="Alan Eğitimi">Alan Eğitimi</option>
+      </select>
+      <textarea id="newQText" rows="3" placeholder="Soru metnini buraya yaz..."></textarea>
+      <label class="muted" style="display:block;margin-bottom:4px;">📷 Şekil / Üçgen Görseli Ekle (İsteğe bağlı):</label>
+      <input type="file" id="newQImage" accept="image/*" style="margin-bottom:10px;font-size:13px;">
+      <div class="row">
+        <input type="text" id="optA" placeholder="A şıkkı">
+        <input type="text" id="optB" placeholder="B şıkkı">
+      </div>
+      <div class="row">
+        <input type="text" id="optC" placeholder="C şıkkı">
+        <input type="text" id="optD" placeholder="D şıkkı">
+      </div>
+      <div class="row">
+        <input type="text" id="optE" placeholder="E şıkkı">
+        <select id="newQCorrect">
+          <option value="0">Doğru Cevap: A</option>
+          <option value="1">Doğru Cevap: B</option>
+          <option value="2">Doğru Cevap: C</option>
+          <option value="3">Doğru Cevap: D</option>
+          <option value="4">Doğru Cevap: E</option>
+        </select>
+      </div>
+      <input type="text" id="newQSolution" placeholder="Kısa çözüm açıklaması veya YouTube video linki...">
+      <button class="btn-primary" onclick="addQuestionToPool()">💾 Soruyu Havuza Kaydet</button>
+    </div>
+
+    <!-- Merkezi Soru Havuzu Listesi -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="card-title" style="margin:0;">🗂 Merkezi Soru Havuzu (<span id="poolTotalBadge">0</span>)</div>
+        <button class="btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="toggleSelectAllPool()">Tümünü Seç</button>
+      </div>
+      <div id="mpPoolList"></div>
+    </div>
+
+    <!-- Seçili Sorulardan GitHub Satış Dosyası (.js) Üretici -->
+    <div class="card" style="border-color: var(--primary);">
+      <div class="card-title">🚀 GitHub Satış / VIP Deneme Dosyası Üretici</div>
+      <p class="muted">Havuzdan işaretlediğin soruları GitHub depona yükleyeceğin hazır <b>.js</b> deneme dosyası olarak indir.</p>
+      <input type="text" id="exportExamTitle" placeholder="Deneme Başlığı (Örn: 2027 ÖABT VIP Deneme 2)">
+      <input type="text" id="exportFileName" value="deneme-2.js" placeholder="Dosya adı (Örn: deneme-2.js)">
+      <div class="row">
+        <button class="btn-success" onclick="downloadGithubExamJs()">📥 Dosya İndir (.js)</button>
+        <button class="btn-primary" onclick="copyGithubExamJs()">📋 Kodu Kopyala</button>
+      </div>
+      <div id="exportStatusMsg" class="muted" style="margin-top:8px;font-weight:700;"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Alt Navigasyon -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">🏠<span>Ana Sayfa</span></button>
+  <button class="nav-btn" id="nav-learn" onclick="switchTab('learn')">📘<span>Öğrenme</span></button>
+  <button class="nav-btn" id="nav-study" onclick="switchTab('study')">✏️<span>Çalışma</span></button>
+  <button class="nav-btn" id="nav-tools" onclick="switchTab('tools')">⌘<span>Araçlar</span></button>
+</nav>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ==================== TEMEL VERİLER ==================== */
+  const POOL_KEY = 'matProCentralQuestionPoolV1';
+  const VIP_EXPIRY_KEY = 'mp139_vip_expiry';
+  const SOLVED_KEY = 'mp140_solved_count';
+  const NOTEBOOK_KEY = 'mp140_notebook';
+
+  const DEFAULT_FLASHCARDS = [
+    { cat: 'Analiz', q: 'Rolle Teoremi Şartları Nelerdir?', a: 'f, [a,b] üzerinde sürekli, (a,b) üzerinde türevlenebilir ve f(a) = f(b) ise en az bir c ∈ (a,b) için f'(c) = 0'dır.' },
+    { cat: 'Analiz', q: 'Cauchy-Riemann Denklemleri', a: 'f(z) = u(x,y) + i·v(x,y) analitik ise: ∂u/∂x = ∂v/∂y ve ∂u/∂y = -∂v/∂x sağlanır.' },
+    { cat: 'Cebir', q: 'Lagrange Teoremi (Sonlu Gruplar)', a: 'Sonlu bir G grubunun her H alt grubunun mertebesi, G grubunun mertebesini tam böler: |H| | |G|.' },
+    { cat: 'Geometri', q: 'Noktanın Doğruya Uzaklığı', a: 'P(x₀, y₀) noktasının ax + by + c = 0 doğrusuna uzaklığı: |ax₀ + by₀ + c| / √(a² + b²).' },
+    { cat: 'Olasılık', q: 'Bayes Teoremi Formülü', a: 'P(A|B) = [P(B|A) · P(A)] / P(B)' }
+  ];
+
+  const DEMO_EXAM = {
+    id: 'ucretsiz-tanitim',
+    title: 'Ücretsiz ÖABT Tanıtım Denemesi',
+    duration: 20,
+    youtubeUrl: 'https://www.youtube.com/results?search_query=%C3%96ABT+%C4%B0lk%C3%B6%C4%9Fretim+Matematik+%C3%87%C3%B6z%C3%BCml%C3%BC+Deneme',
+    questions: [
+      {
+        q: 'f(x) = x³ - 3x + 5 fonksiyonunun yerel maksimum değeri kaçtır?',
+        opts: ['3', '5', '7', '9', '11'],
+        ans: 2,
+        sol: 'f'(x) = 3x² - 3 = 0 => x = ±1. Yerel maksimum x = -1 noktasındadır: f(-1) = -1 + 3 + 5 = 7.'
+      },
+      {
+        q: 'Z₁₂ devirli grubunun kaç tane alt grubu vardır?',
+        opts: ['3', '4', '5', '6', '12'],
+        ans: 3,
+        sol: 'Devirli Zₙ grubunun her pozitif böleni için tam olarak bir alt grubu vardır. 12'nin pozitif bölenleri (1, 2, 3, 4, 6, 12) toplam 6 tanedir.'
+      }
+    ]
+  };
+
+  let flashIndex = 0;
+  let flashFlipped = false;
+  let currentExam = null;
+  let userAnswers = {};
+  let timerInterval = null;
+  let remainingSeconds = 0;
+
+  /* ==================== SEKME GEÇİŞİ ==================== */
+  window.switchTab = function(tabName) {
+    document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hide'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    const target = document.getElementById('tab-' + tabName);
+    const nav = document.getElementById('nav-' + tabName);
+    if (target) target.classList.remove('hide');
+    if (nav) nav.classList.add('active');
+    if (tabName === 'tools') renderPoolList();
+    if (tabName === 'study') renderVipExamsList();
+    updateHomeStats();
+  };
+
+  /* ==================== 5 TIKLA GİZLİ YÖNETİCİ VIP KOD ÜRETİCİ ==================== */
+  let badgeClicks = 0;
+  let badgeTimer = null;
+  document.getElementById('statusBadge').addEventListener('click', function() {
+    badgeClicks++;
+    clearTimeout(badgeTimer);
+    badgeTimer = setTimeout(() => { badgeClicks = 0; }, 2000);
+    if (badgeClicks >= 5) {
+      badgeClicks = 0;
+      const panel = document.getElementById('adminSecretPanel');
+      panel.classList.toggle('hide');
+    }
+  });
+
+  window.generateAdminVipCode = function() {
+    const days = Number(document.getElementById('adminCodeDays').value || 30);
+    const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const code = `MPVIP-${days}D-${rand}`;
+    document.getElementById('adminCodeOutput').textContent = code;
+    document.getElementById('adminGeneratedBox').classList.remove('hide');
+  };
+
+  window.copyAdminCode = function() {
+    const txt = document.getElementById('adminCodeOutput').textContent;
+    if (txt) navigator.clipboard.writeText(txt).then(() => alert('VIP Kodu kopyalandı: ' + txt));
+  };
+
+  /* ==================== SABİT VIP DURUM YÖNETİMİ (KENDİ KENDİNE GEÇİŞ YOK) ==================== */
+  function syncVipStateOnce() {
+    const expiry = Number(localStorage.getItem(VIP_EXPIRY_KEY) || 0);
+    const isVip = expiry > Date.now();
+    const badge = document.getElementById('statusBadge');
+    const gate = document.getElementById('vipGate');
+    const content = document.getElementById('vipContent');
+
+    if (isVip) {
+      badge.className = 'badge-vip';
+      badge.textContent = 'VIP AKTİF';
+      if (gate) gate.classList.add('hide');
+      if (content) content.classList.remove('hide');
+      const d = new Date(expiry);
+      const expEl = document.getElementById('vipExpiryText');
+      if (expEl) expEl.textContent = 'Bitiş: ' + d.toLocaleDateString('tr-TR');
+    } else {
+      badge.className = 'badge-free';
+      badge.textContent = 'Ücretsiz Sürüm';
+      if (gate) gate.classList.remove('hide');
+      if (content) content.classList.add('hide');
+    }
+  }
+
+  window.unlockVipWithCode = function() {
+    const raw = (document.getElementById('vipCodeInput').value || '').trim().toUpperCase();
+    const msg = document.getElementById('vipGateMsg');
+    const match = raw.match(/^MPVIP-(\d+)D-[A-Z0-9]{4,10}$/);
+    if (match || raw === 'OABT2027VIP') {
+      const days = match ? Number(match[1]) : 365;
+      const expiry = Date.now() + days * 24 * 60 * 60 * 1000;
+      localStorage.setItem(VIP_EXPIRY_KEY, String(expiry));
+      msg.style.color = '#34d399';
+      msg.textContent = '✅ VIP erişimi başarıyla açıldı!';
+      syncVipStateOnce();
+      renderVipExamsList();
+    } else {
+      msg.style.color = '#f87171';
+      msg.textContent = '❌ Geçersiz erişim kodu.';
+    }
+  };
+
+  /* ==================== FLASH KARTLAR & SANAL DEFTER ==================== */
+  function getFilteredCards() {
+    const cat = document.getElementById('flashCategoryFilter')?.value || 'ALL';
+    if (cat === 'ALL') return DEFAULT_FLASHCARDS;
+    return DEFAULT_FLASHCARDS.filter(c => c.cat === cat);
+  }
+
+  window.renderFlashcard = function() {
+    const list = getFilteredCards();
+    if (!list.length) return;
+    if (flashIndex >= list.length) flashIndex = 0;
+    const item = list[flashIndex];
+    document.getElementById('flashTag').textContent = item.cat + (flashFlipped ? ' • CEVAP / FORMÜL' : ' • SORU');
+    document.getElementById('flashText').textContent = flashFlipped ? item.a : item.q;
+  };
+
+  window.flipFlashcard = function() { flashFlipped = !flashFlipped; renderFlashcard(); };
+  window.nextFlashcard = function() { flashFlipped = false; flashIndex = (flashIndex + 1) % getFilteredCards().length; renderFlashcard(); };
+  window.prevFlashcard = function() { flashFlipped = false; const l = getFilteredCards().length; flashIndex = (flashIndex - 1 + l) % l; renderFlashcard(); };
+  window.speakFlashcard = function() {
+    if (!('speechSynthesis' in window)) return;
+    const txt = document.getElementById('flashText').textContent;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'tr-TR';
+    window.speechSynthesis.speak(u);
+  };
+
+  window.saveNotebook = function() {
+    localStorage.setItem(NOTEBOOK_KEY, document.getElementById('virtualNotebook').value || '');
+    document.getElementById('notebookStatus').textContent = '✅ Not kaydedildi.';
+  };
+
+  /* ==================== MERKEZİ SORU HAVUZU & .JS ÜRETİCİ ==================== */
+  function getPool() {
+    try { return JSON.parse(localStorage.getItem(POOL_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function savePool(arr) {
+    localStorage.setItem(POOL_KEY, JSON.stringify(arr));
+    updateHomeStats();
+  }
+
+  window.addQuestionToPool = function() {
+    const topic = document.getElementById('newQTopic').value;
+    const text = (document.getElementById('newQText').value || '').trim();
+    const opts = [
+      document.getElementById('optA').value.trim() || 'A',
+      document.getElementById('optB').value.trim() || 'B',
+      document.getElementById('optC').value.trim() || 'C',
+      document.getElementById('optD').value.trim() || 'D',
+      document.getElementById('optE').value.trim() || 'E'
+    ];
+    const ans = Number(document.getElementById('newQCorrect').value || 0);
+    const sol = (document.getElementById('newQSolution').value || '').trim();
+    const fileInput = document.getElementById('newQImage');
+
+    if (!text && (!fileInput.files || !fileInput.files[0])) {
+      alert('Lütfen soru metni yaz veya şekil görseli seç.');
+      return;
+    }
+
+    const finalizeSave = (imgDataUrl) => {
+      const pool = getPool();
+      pool.push({
+        id: 'q_' + Date.now(),
+        topic,
+        q: text || 'Görseldeki soruyu çözünüz.',
+        image: imgDataUrl || '',
+        opts,
+        ans,
+        sol: sol || 'Çözüm açıklaması girilmedi.'
+      });
+      savePool(pool);
+      document.getElementById('newQText').value = '';
+      document.getElementById('newQImage').value = '';
+      document.getElementById('newQSolution').value = '';
+      ['optA','optB','optC','optD','optE'].forEach(id => document.getElementById(id).value = '');
+      renderPoolList();
+      alert('✅ Soru Merkezi Havuza eklendi!');
+    };
+
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => finalizeSave(e.target.result);
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      finalizeSave('');
+    }
+  };
+
+  window.renderPoolList = function() {
+    const pool = getPool();
+    document.getElementById('poolTotalBadge').textContent = pool.length;
+    const box = document.getElementById('mpPoolList');
+    if (!pool.length) {
+      box.innerHTML = '<div class="muted">Havuzda henüz soru yok. Yukarıdan özgün veya şekilli soru ekleyebilirsin.</div>';
+      return;
+    }
+    box.innerHTML = pool.map((item, idx) => `
+      <div class="mpq-item">
+        <div class="mpq-top">
+          <input type="checkbox" class="pool-cb" data-idx="${idx}" checked>
+          <div style="flex:1;">
+            <div><span class="pill">${item.topic}</span> <b>#${idx + 1}</b></div>
+            <div style="margin:4px 0;font-size:13px;">${item.q}</div>
+            ${item.image ? `<img src="${item.image}" class="q-img" style="max-height:140px;">` : ''}
+            <div class="muted" style="font-size:12px;">Doğru Şık: <b>${['A','B','C','D','E'][item.ans]}</b></div>
+          </div>
+          <button class="btn-danger" style="padding:5px 9px;font-size:12px;" onclick="deletePoolQuestion(${idx})">🗑</button>
+        </div>
+      </div>
+    `).join('');
+  };
+
+  window.deletePoolQuestion = function(idx) {
+    const pool = getPool();
+    pool.splice(idx, 1);
+    savePool(pool);
+    renderPoolList();
+  };
+
+  window.toggleSelectAllPool = function() {
+    const cbs = Array.from(document.querySelectorAll('.pool-cb'));
+    const allChecked = cbs.every(c => c.checked);
+    cbs.forEach(c => { c.checked = !allChecked; });
+  };
+
+  function getSelectedPoolQuestions() {
+    const pool = getPool();
+    const cbs = Array.from(document.querySelectorAll('.pool-cb:checked'));
+    if (!cbs.length) return pool;
+    return cbs.map(cb => pool[Number(cb.dataset.idx)]).filter(Boolean);
+  }
+
+  function buildJsExamString() {
+    const selected = getSelectedPoolQuestions();
+    const title = (document.getElementById('exportExamTitle').value || '2027 ÖABT VIP Deneme').trim();
+    const rawFile = (document.getElementById('exportFileName').value || 'deneme-2.js').trim();
+    const slug = rawFile.replace('.js', '');
+    const payload = {
+      id: slug,
+      title: title,
+      isVip: true,
+      duration: Math.max(15, selected.length * 2),
+      youtubeUrl: 'https://www.youtube.com',
+      questions: selected.map(q => ({
+        q: q.q,
+        image: q.image || '',
+        opts: q.opts,
+        ans: q.ans,
+        sol: q.sol
+      }))
+    };
+    return {
+      count: selected.length,
+      fileName: slug + '.js',
+      content: `window.MP139_EXAMS = window.MP139_EXAMS || [];
+window.MP139_EXAMS.push(${JSON.stringify(payload, null, 2)});
+`
+    };
+  }
+
+  window.downloadGithubExamJs = function() {
+    const res = buildJsExamString();
+    const st = document.getElementById('exportStatusMsg');
+    if (!res.count) {
+      st.style.color = '#f87171';
+      st.textContent = '⚠️ Havuzda soru yok. Önce en az 1 soru ekle.';
+      return;
+    }
+    const blob = new Blob([res.content], { type: 'application/javascript;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = res.fileName;
+    a.click();
+    st.style.color = '#34d399';
+    st.textContent = `✅ "${res.fileName}" (${res.count} soru) indirildi! GitHub'a yükleyip deneme-listesi.js içine adını ekle.`;
+  };
+
+  window.copyGithubExamJs = function() {
+    const res = buildJsExamString();
+    const st = document.getElementById('exportStatusMsg');
+    if (!res.count) {
+      st.style.color = '#f87171';
+      st.textContent = '⚠️ Havuzda soru yok.';
+      return;
+    }
+    navigator.clipboard.writeText(res.content).then(() => {
+      st.style.color = '#38bdf8';
+      st.textContent = `✅ ${res.count} soruluk deneme kodu kopyalandı!`;
+    });
+  };
+
+  /* ==================== SINAV MOTORU & YOUTUBE'DA ÇÖZ ==================== */
+  function loadExternalExamScripts() {
+    const files = Array.isArray(window.MP139_EXAM_FILES) ? window.MP139_EXAM_FILES : [];
+    files.forEach(file => {
+      if (document.querySelector(`script[data-exam-file="${file}"]`)) return;
+      const s = document.createElement('script');
+      s.src = file;
+      s.dataset.examFile = file;
+      s.onload = renderVipExamsList;
+      document.body.appendChild(s);
+    });
+  }
+
+  window.renderVipExamsList = function() {
+    const container = document.getElementById('vipExamListContainer');
+    if (!container) return;
+    const exams = Array.isArray(window.MP139_EXAMS) ? window.MP139_EXAMS : [];
+    if (!exams.length) {
+      container.innerHTML = '<div class="muted">Henüz yüklü VIP deneme dosyası bulunamadı.</div>';
+      return;
+    }
+    container.innerHTML = exams.map((ex, idx) => `
+      <div class="mpq-item" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:800;">${ex.title || 'VIP Deneme ' + (idx + 1)}</div>
+          <div class="muted" style="font-size:12px;">${(ex.questions || []).length} Soru • ${ex.duration || 90} Dakika</div>
+        </div>
+        <button class="btn-success" onclick="startVipExamByIndex(${idx})">▶️ Çöz</button>
+      </div>
+    `).join('');
+  };
+
+  window.startBuiltInDemo = function() { launchExam(DEMO_EXAM); };
+  window.startVipExamByIndex = function(idx) {
+    const exams = Array.isArray(window.MP139_EXAMS) ? window.MP139_EXAMS : [];
+    if (exams[idx]) launchExam(exams[idx]);
+  };
+
+  window.startSelectedPoolExam = function() {
+    const selected = getSelectedPoolQuestions();
+    const notice = document.getElementById('poolExamNotice');
+    if (!selected.length) {
+      notice.textContent = '⚠️ Deneme bulunamadı: Havuzda henüz soru yok. Araçlar sekmesinden soru ekleyebilirsin.';
+      return;
+    }
+    notice.textContent = '';
+    launchExam({
+      id: 'pool-custom',
+      title: 'Havuz Özel Deneme Sınavı',
+      duration: selected.length * 2,
+      youtubeUrl: 'https://www.youtube.com',
+      questions: selected
+    });
+  };
+
+  function launchExam(exam) {
+    currentExam = exam;
+    userAnswers = {};
+    remainingSeconds = (exam.duration || 90) * 60;
+
+    document.getElementById('studyLobby').classList.add('hide');
+    document.getElementById('examResultView').classList.add('hide');
+    document.getElementById('activeExamView').classList.remove('hide');
+    document.getElementById('activeExamTitle').textContent = exam.title;
+
+    const qContainer = document.getElementById('examQuestionsContainer');
+    qContainer.innerHTML = exam.questions.map((item, qIdx) => `
+      <div class="q-card">
+        <div style="font-weight:800;margin-bottom:6px;">Soru ${qIdx + 1}</div>
+        <div style="margin-bottom:8px;">${item.q}</div>
+        ${item.image ? `<img src="${item.image}" class="q-img">` : ''}
+        <div>
+          ${item.opts.map((opt, oIdx) => `
+            <button type="button" class="opt-btn" id="opt-${qIdx}-${oIdx}" onclick="selectExamOption(${qIdx}, ${oIdx})">
+              <b>${['A','B','C','D','E'][oIdx]})</b> ${opt}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    updateExamProgress();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        finishExam();
+        return;
+      }
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const s = String(remainingSeconds % 60).padStart(2, '0');
+      document.getElementById('examTimerDisplay').textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  window.selectExamOption = function(qIdx, oIdx) {
+    userAnswers[qIdx] = oIdx;
+    for (let i = 0; i < 5; i++) {
+      const btn = document.getElementById(`opt-${qIdx}-${i}`);
+      if (btn) btn.classList.toggle('selected', i === oIdx);
+    }
+    updateExamProgress();
+  };
+
+  function updateExamProgress() {
+    const total = currentExam ? currentExam.questions.length : 0;
+    const answered = Object.keys(userAnswers).length;
+    document.getElementById('activeExamProgress').textContent = `${answered} / ${total} İşaretli`;
+  }
+
+  window.finishExam = function() {
+    clearInterval(timerInterval);
+    if (!currentExam) return;
+    let correct = 0, wrong = 0, empty = 0;
+    const reviewHtml = currentExam.questions.map((item, idx) => {
+      const chosen = userAnswers[idx];
+      let statusBadge = '';
+      if (chosen === undefined) {
+        empty++;
+        statusBadge = '<span class="pill" style="color:#fbbf24;">Boş</span>';
+      } else if (chosen === item.ans) {
+        correct++;
+        statusBadge = '<span class="pill" style="color:#34d399;">✅ Doğru</span>';
+      } else {
+        wrong++;
+        statusBadge = '<span class="pill" style="color:#f87171;">❌ Yanlış</span>';
+      }
+      return `
+        <div class="q-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <b>Soru ${idx + 1}</b> ${statusBadge}
+          </div>
+          <div style="font-size:13px;margin-bottom:6px;">${item.q}</div>
+          <div class="muted" style="font-size:12px;">
+            Senin Cevabın: <b>${chosen !== undefined ? ['A','B','C','D','E'][chosen] : '-'}</b> |
+            Doğru Cevap: <b style="color:#34d399;">${['A','B','C','D','E'][item.ans]}</b>
+          </div>
+          <div style="margin-top:6px;padding:8px;background:#0d1526;border-radius:8px;font-size:12px;">
+            💡 <b>Çözüm:</b> ${item.sol || 'Çözüm açıklaması yok.'}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const net = (correct - wrong * 0.25).toFixed(2);
+    document.getElementById('resultSummaryStats').innerHTML = `
+      <div class="row" style="text-align:center;">
+        <div style="background:#0d1526;padding:8px;border-radius:8px;"><div class="muted">Doğru</div><b style="color:#34d399;font-size:18px;">${correct}</b></div>
+        <div style="background:#0d1526;padding:8px;border-radius:8px;"><div class="muted">Yanlış</div><b style="color:#f87171;font-size:18px;">${wrong}</b></div>
+        <div style="background:#0d1526;padding:8px;border-radius:8px;"><div class="muted">Net</div><b style="color:#38bdf8;font-size:18px;">${net}</b></div>
+      </div>
+    `;
+
+    const ytLink = document.getElementById('youtubeSolveLink');
+    ytLink.href = currentExam.youtubeUrl || 'https://www.youtube.com';
+
+    document.getElementById('resultReviewContainer').innerHTML = reviewHtml;
+    document.getElementById('activeExamView').classList.add('hide');
+    document.getElementById('examResultView').classList.remove('hide');
+
+    const prevSolved = Number(localStorage.getItem(SOLVED_KEY) || 0);
+    localStorage.setItem(SOLVED_KEY, String(prevSolved + 1));
+    updateHomeStats();
+  };
+
+  window.exitExamToLobby = function() {
+    document.getElementById('examResultView').classList.add('hide');
+    document.getElementById('activeExamView').classList.add('hide');
+    document.getElementById('studyLobby').classList.remove('hide');
+  };
+
+  function updateHomeStats() {
+    const p = document.getElementById('homePoolCount');
+    const s = document.getElementById('homeSolvedCount');
+    if (p) p.textContent = getPool().length;
+    if (s) s.textContent = localStorage.getItem(SOLVED_KEY) || '0';
+  }
+
+  /* ==================== BAŞLANGIÇ ==================== */
+  document.getElementById('virtualNotebook').value = localStorage.getItem(NOTEBOOK_KEY) || '';
+  syncVipStateOnce();
+  renderFlashcard();
+  renderPoolList();
+  loadExternalExamScripts();
+  renderVipExamsList();
+  updateHomeStats();
+})();
+</script>
+</body>
+</html>
