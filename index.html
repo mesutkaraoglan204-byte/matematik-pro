@@ -3717,6 +3717,167 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
 })();
 </script>
 <!-- ==================== /EKSİZSİZ ÇOK DİLLİ AKILLI SESLİ OKUMA MOTORU ==================== -->
+<!-- ==================== KAMERA + GALERİ + OCR HAVUZA EKLE & KURULUM KARTI GÜNCELLEME ==================== -->
+<script>
+(function() {
+  /* 1. Eski "Telefona ekleme ve Google Play hazırlığı" kartını güncel canlı uygulama rehberine çevir */
+  function updateInstallGuideCard() {
+    document.querySelectorAll("div, section").forEach(box => {
+      const h = box.querySelector("h2, h3");
+      if (h && (h.textContent || "").includes("Telefona ekleme ve Google Play")) {
+        if (box.dataset.mp139GuideUpdated) return;
+        box.dataset.mp139GuideUpdated = "1";
+        box.innerHTML = `
+          <div class="pill">📲 MOBİL UYGULAMA KURULUMU AKTİF</div>
+          <h2>Telefonuna Uygulama Olarak Kur</h2>
+          <p class="muted">Matematik Pro artık tam ekran mobil uygulama (PWA) olarak kurulabilir:</p>
+          <ol style="line-height:1.65;padding-left:18px;">
+            <li><strong>Android (Chrome):</strong> Sağ üstteki üç noktaya (<strong>⋮</strong>) dokun → <strong>"Yükle ve kısayol oluştur"</strong> → <strong>"Yükle"</strong> seçeneğine bas.</li>
+            <li><strong>iPhone (Safari):</strong> Alt ortadaki <strong>Paylaş (↑)</strong> simgesine dokun → <strong>"Ana Ekrana Ekle"</strong> seçeneğini seç.</li>
+            <li><strong>Tek Tıkla Kullanım:</strong> Ana ekranına gelen <strong>π Matematik Pro</strong> simgesine dokunduğunda tarayıcı çubuğu olmadan tam ekran açılır.</li>
+          </ol>
+        `;
+      }
+    });
+  }
+
+  /* 2. Telefon Kamerası, Galeriden Ekle ve Havuza Ekle butonlarını tam çalışır hâle getir */
+  function bindCameraGalleryAndPool() {
+    const allBtns = Array.from(document.querySelectorAll("button"));
+    const camBtn = allBtns.find(b => (b.textContent || "").includes("Telefon kamerası"));
+    const galBtn = allBtns.find(b => (b.textContent || "").includes("Galeriden Ekle"));
+    if (!camBtn && !galBtn) return;
+
+    const hostCard = (camBtn || galBtn).closest(".card") || (camBtn || galBtn).parentElement;
+    if (!hostCard || hostCard.dataset.mp139OcrReady) return;
+    hostCard.dataset.mp139OcrReady = "1";
+
+    /* Gizli gerçek kamera ve galeri dosya seçicileri oluştur */
+    const camInput = document.createElement("input");
+    camInput.type = "file";
+    camInput.accept = "image/*";
+    camInput.setAttribute("capture", "environment");
+    camInput.style.display = "none";
+
+    const galInput = document.createElement("input");
+    galInput.type = "file";
+    galInput.accept = "image/*";
+    galInput.style.display = "none";
+
+    hostCard.appendChild(camInput);
+    hostCard.appendChild(galInput);
+
+    /* Sonuç ve Havuza Ekleme kutusu */
+    const ocrBox = document.createElement("div");
+    ocrBox.style.cssText = "display:none;margin-top:12px;padding:12px;border-radius:12px;background:#0f172a;border:1px solid #38bdf8;";
+    ocrBox.innerHTML = `
+      <strong style="color:#38bdf8;display:block;margin-bottom:6px;">📸 Görselden Soru Aktarma</strong>
+      <img id="mp139OcrPreview" style="max-width:100%;max-height:180px;border-radius:8px;margin-bottom:8px;display:none;" />
+      <div id="mp139OcrStatus" class="muted small" style="margin-bottom:6px;">Görsel bekleniyor...</div>
+      <textarea id="mp139OcrText" rows="4" placeholder="Fotoğraftan okunan veya senin düzenlediğin soru metni burada görünür..." style="width:100%;margin-bottom:8px;"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="mp139SaveToPoolBtn" style="background:#22c55e;color:#052e16;font-weight:800;">✅ Havuza ve Hata Defterine Ekle</button>
+      </div>
+    `;
+    hostCard.appendChild(ocrBox);
+
+    function handleImageFile(file) {
+      if (!file) return;
+      ocrBox.style.display = "block";
+      const prev = document.getElementById("mp139OcrPreview");
+      const status = document.getElementById("mp139OcrStatus");
+      const txtArea = document.getElementById("mp139OcrText");
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        prev.src = ev.target.result;
+        prev.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+
+      status.textContent = "⏳ Görsel yüklendi, metin taranıyor (Tesseract OCR)...";
+
+      /* Sayfada Tesseract yüklüyse otomatik oku, yoksa CDN'den yükleyip oku */
+      function runOcr() {
+        if (window.Tesseract && typeof window.Tesseract.recognize === "function") {
+          window.Tesseract.recognize(file, "tur+eng").then(res => {
+            const text = (res && res.data && res.data.text || "").trim();
+            txtArea.value = text || "Görsel eklendi. Metin net okunamadıysa soruyu buraya kısaca yazıp havuza ekleyebilirsiniz.";
+            status.textContent = "✅ Tarama tamamlandı! Metni kontrol edip aşağıdaki yeşil butonla havuza ekleyebilirsiniz.";
+          }).catch(() => {
+            status.textContent = "⚠️ Otomatik okuma tamamlanamadı; soru metnini kutuya yazıp havuza ekleyebilirsiniz.";
+          });
+        } else {
+          const s = document.createElement("script");
+          s.src = "https://jsdelivr.net";
+          s.onload = runOcr;
+          s.onerror = () => {
+            status.textContent = "📸 Görsel eklendi! Soru metnini kutuya yazıp yeşil butonla havuza ekleyebilirsiniz.";
+          };
+          document.head.appendChild(s);
+        }
+      }
+      runOcr();
+    }
+
+    if (camBtn) {
+      camBtn.addEventListener("click", function(e) {
+        e.stopImmediatePropagation();
+        camInput.click();
+      }, true);
+    }
+    if (galBtn) {
+      galBtn.addEventListener("click", function(e) {
+        e.stopImmediatePropagation();
+        galInput.click();
+      }, true);
+    }
+
+    camInput.addEventListener("change", function() { handleImageFile(this.files && this.files[0]); });
+    galInput.addEventListener("change", function() { handleImageFile(this.files && this.files[0]); });
+
+    /* Havuza ve Hata Defterine Ekle butonu */
+    document.getElementById("mp139SaveToPoolBtn").addEventListener("click", function() {
+      const qText = (document.getElementById("mp139OcrText").value || "").trim();
+      if (!qText) {
+        alert("Lütfen önce bir soru metni girin veya fotoğraf seçin.");
+        return;
+      }
+
+      /* 1. Akıllı Hata Defteri'ne kaydet */
+      let errors = [];
+      try { errors = JSON.parse(localStorage.getItem("mp139_errors") || "[]"); } catch (e) {}
+      errors.unshift({
+        id: Date.now(),
+        topic: "Kameradan / Galeriden Eklenen",
+        ans: "Çözüm Notunda",
+        q: qText.slice(0, 300),
+        note: "Soru Havuzu / OCR üzerinden eklendi.",
+        showAns: false
+      });
+      localStorage.setItem("mp139_errors", JSON.stringify(errors));
+
+      /* 2. Havuzdaki sorular listesine görsel olarak da hemen ekle */
+      const poolHost = Array.from(document.querySelectorAll("div, section")).find(el =>
+        (el.textContent || "").includes("Havuzdaki sorular") && el.querySelector("h2, h3")
+      );
+      if (poolHost) {
+        const item = document.createElement("div");
+        item.className = "card";
+        item.style.cssText = "margin-top:8px;border-left:3px solid #22c55e;";
+        item.innerHTML = `<strong>📸 Yeni Eklenen Soru:</strong><p style="margin:6px 0 0 0;">${qText.replace(/</g, "&lt;")}</p>`;
+        poolHost.appendChild(item);
+      }
+
+      alert("✅ Soru hem Havuzdaki Sorular listesine hem de Akıllı Hata Defteri'ne eklendi!");
+    });
+  }
+
+  setTimeout(() => { updateInstallGuideCard(); bindCameraGalleryAndPool(); }, 500);
+  setInterval(() => { updateInstallGuideCard(); bindCameraGalleryAndPool(); }, 2000);
+})();
+</script>
+<!-- ==================== /KAMERA + GALERİ + OCR HAVUZA EKLE & KURULUM KARTI GÜNCELLEME ==================== -->
 
 </body>
 </html>
