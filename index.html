@@ -4044,6 +4044,143 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
 })();
 </script>
 <!-- ==================== /SINIRSIZ MODÜLER ÖSYM DENEME SİSTEMİ ==================== -->
+<script>
+(function() {
+  // 1. Kendi kendine VIP alana sıçrama/kayma engelleyici
+  const origScrollIntoView = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function() {
+    const id = (this.id || '').toLowerCase();
+    const cls = (this.className || '').toString().toLowerCase();
+    const txt = (this.innerText || '').slice(0, 80).toLowerCase();
+    if (id.includes('vip') || cls.includes('vip') || txt.includes('vip alan')) {
+      if (!window.__allowVipJump) return;
+    }
+    return origScrollIntoView.apply(this, arguments);
+  };
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const t = (btn.innerText || '').toLowerCase();
+    if (t.includes('vip')) {
+      window.__allowVipJump = true;
+      setTimeout(() => { window.__allowVipJump = false; }, 600);
+    }
+    if (t.includes('seçili soruları getir')) {
+      window.__allowVipJump = false;
+      setTimeout(() => {
+        const msg = document.body.innerText;
+        if (msg.includes('Deneme bulunamadı')) {
+          console.info('Havuzda seçili soru bulunamadı, sayfa yerinde tutuldu.');
+        }
+      }, 100);
+    }
+  }, true);
+
+  // 2. GitHub (.js) Deneme Dosyası Üretici Paneli Ekleme
+  function injectGithubExporter() {
+    if (document.getElementById('mp-github-export-box')) return;
+    const headings = Array.from(document.querySelectorAll('h1,h2,h3,h4,div,span,p'));
+    const target = headings.find(el => el.innerText && el.innerText.includes('Seçili sorulardan ürün oluştur'));
+    if (!target) return;
+
+    const box = document.createElement('div');
+    box.id = 'mp-github-export-box';
+    box.style.cssText = 'margin-top:12px;padding:12px;border:1px solid #3b82f6;border-radius:10px;background:rgba(59,130,246,0.08);';
+    box.innerHTML = `
+      <div style="font-weight:700;margin-bottom:6px;font-size:14px;">🚀 GitHub Satış / VIP Deneme Çıktısı</div>
+      <div style="font-size:12px;opacity:0.85;margin-bottom:8px;">Havuzdan seçtiğin soruları GitHub'a yükleyeceğin <b>deneme-2.js</b> formatında indir veya kopyala:</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <input id="mp-export-filename" type="text" value="deneme-2.js" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;font-size:13px;width:130px;">
+        <button type="button" id="mp-btn-download-js" style="padding:6px 12px;border-radius:6px;border:none;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;font-size:13px;">📥 Dosya İndir (.js)</button>
+        <button type="button" id="mp-btn-copy-js" style="padding:6px 12px;border-radius:6px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;font-size:13px;">📋 Kodu Kopyala</button>
+      </div>
+      <div id="mp-export-status" style="font-size:12px;font-weight:600;"></div>
+    `;
+    target.parentElement.appendChild(box);
+
+    function collectPoolQuestions() {
+      let pool = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        try {
+          const val = JSON.parse(localStorage.getItem(k));
+          if (Array.isArray(val) && val.length > 0 && (val[0].question || val[0].soru || val[0].text || val[0].options || val[0].siklar)) {
+            pool = val;
+            break;
+          }
+          if (val && typeof val === 'object') {
+            for (const subK of Object.keys(val)) {
+              if (Array.isArray(val[subK]) && val[subK].length > 0 && (val[subK][0].question || val[subK][0].soru || val[subK][0].text)) {
+                pool = val[subK];
+                break;
+              }
+            }
+          }
+        } catch (err) {}
+      }
+      const checkedIds = Array.from(document.querySelectorAll('input[type="checkbox"]:checked'))
+        .map(cb => cb.value || cb.dataset.id || cb.getAttribute('data-qid'))
+        .filter(Boolean);
+      if (checkedIds.length > 0) {
+        const filtered = pool.filter((q, idx) => checkedIds.includes(String(q.id || idx)));
+        if (filtered.length > 0) return filtered;
+      }
+      return pool;
+    }
+
+    function buildJsContent(filename) {
+      const questions = collectPoolQuestions();
+      const examTitle = filename.replace('.js', '').toUpperCase();
+      const payload = {
+        id: filename.replace('.js', ''),
+        title: examTitle + ' (VIP)',
+        durationMinutes: 90,
+        questions: questions
+      };
+      return {
+        count: questions.length,
+        code: `window.MP139_LOADED_EXAM = ${JSON.stringify(payload, null, 2)};\n`
+      };
+    }
+
+    document.getElementById('mp-btn-download-js').onclick = function() {
+      const fname = (document.getElementById('mp-export-filename').value || 'deneme-2.js').trim();
+      const res = buildJsContent(fname);
+      const st = document.getElementById('mp-export-status');
+      if (res.count === 0) {
+        st.style.color = '#dc2626';
+        st.textContent = '⚠️ Havuzda henüz soru bulunamadı. Önce havuza en az 1 soru ekle.';
+        return;
+      }
+      const blob = new Blob([res.code], { type: 'application/javascript;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname.endsWith('.js') ? fname : fname + '.js';
+      a.click();
+      st.style.color = '#16a34a';
+      st.textContent = `✅ ${res.count} soru "${a.download}" olarak indirildi! GitHub'a yükleyip deneme-listesi.js içine adını ekle.`;
+    };
+
+    document.getElementById('mp-btn-copy-js').onclick = function() {
+      const fname = (document.getElementById('mp-export-filename').value || 'deneme-2.js').trim();
+      const res = buildJsContent(fname);
+      const st = document.getElementById('mp-export-status');
+      if (res.count === 0) {
+        st.style.color = '#dc2626';
+        st.textContent = '⚠️ Havuzda henüz soru bulunamadı. Önce havuza en az 1 soru ekle.';
+        return;
+      }
+      navigator.clipboard.writeText(res.code).then(() => {
+        st.style.color = '#2563eb';
+        st.textContent = `✅ ${res.count} soruluk deneme kodu panoya kopyalandı!`;
+      });
+    };
+  }
+
+  setInterval(injectGithubExporter, 1200);
+})();
+</script>
 
 </body>
 </html>
