@@ -3255,6 +3255,126 @@ canvas{background:#0d1728;border-color:#36506d}.footer{color:var(--muted)}
   setInterval(applyQualityShowcaseMode, 2000);
 })();
 </script>
+<!-- ==================== PWA TAM EKRAN & YENİ KONU/SORU PAKETİ ==================== -->
+<script>
+(function() {
+  /* 1. Tam ekran mobil uygulama (PWA) manifest bağlantısı ve başlık güncellemesi */
+  document.title = "Matematik Pro — ÖABT · AYT · TYT Deneme & Analiz Platformu";
+  if (!document.querySelector('link[rel="manifest"]')) {
+    const link = document.createElement("link");
+    link.rel = "manifest";
+    link.href = "/manifest.json";
+    document.head.appendChild(link);
+  }
+  const metaTheme = document.createElement("meta");
+  metaTheme.name = "theme-color";
+  metaTheme.content = "#0f172a";
+  document.head.appendChild(metaTheme);
+
+  const metaApple = document.createElement("meta");
+  metaApple.name = "apple-mobile-web-app-capable";
+  metaApple.content = "yes";
+  document.head.appendChild(metaApple);
+
+  /* 2. Konu açılır menüsüne eksik ÖABT / AYT / TYT konularını otomatik ekle */
+  const EXTRA_TOPICS = [
+    { value: "soyut_cebir", label: "Soyut Cebir & Grup Teorisi (ÖABT)" },
+    { value: "diferansiyel", label: "Diferansiyel Denklemler (ÖABT)" },
+    { value: "analitik_geo", label: "Analitik Geometri 2B / 3B" },
+    { value: "diziler_seriler", label: "Diziler ve Seriler (AYT / ÖABT)" },
+    { value: "logaritma", label: "Logaritma ve Üstel Fonksiyonlar (AYT)" },
+    { value: "alan_egitimi", label: "Alan Eğitimi & Kavram Yanılgıları (ÖABT)" }
+  ];
+
+  const topicSelect = document.getElementById("denemeTopic");
+  if (topicSelect) {
+    EXTRA_TOPICS.forEach(t => {
+      if (!topicSelect.querySelector(`option[value="${t.value}"]`)) {
+        const opt = document.createElement("option");
+        opt.value = t.value;
+        opt.textContent = t.label;
+        topicSelect.appendChild(opt);
+      }
+    });
+  }
+
+  /* 3. Öğrencilerin tek dokunuşla çözebileceği yeni konular için çözümlü Mini Konu Testi */
+  const NEW_TOPIC_QUESTIONS = {
+    soyut_cebir: [
+      { q: "(Z₁₂, +) devirli grubunun kaç tane üreteci vardır?", opts: ["2", "4", "6", "8", "12"], ans: 1, sol: "φ(12) = 12·(1−1/2)·(1−1/3) = 4 üreteci vardır (1, 5, 7, 11)." },
+      { q: "Mertebesi 17 olan bir G grubunun kaç tane alt grubu vardır?", opts: ["1", "2", "4", "8", "17"], ans: 1, sol: "17 asal olduğundan G devirlidir ve yalnızca {e} ile G olmak üzere 2 alt grubu vardır." },
+      { q: "S₄ simetrik grubunun eleman sayısı kaçtır?", opts: ["12", "16", "24", "32", "64"], ans: 2, sol: "n elemanlı kümenin permütasyon grubu Sₙ'in mertebesi n! = 4! = 24'tür." }
+    ],
+    diferansiyel: [
+      { q: "dy/dx = 2xy ve y(0) = 3 başlangıç değer probleminin çözümü nedir?", opts: ["3e^(x²)", "3e^(2x)", "e^(x²)+2", "3x²+3", "6e^x"], ans: 0, sol: "dy/y = 2x dx ⇒ ln|y| = x² + c ⇒ y = Ce^(x²). y(0)=3 için C=3 ⇒ y = 3e^(x²)." },
+      { q: "y'' − 5y' + 6y = 0 diferansiyel denkleminin genel çözümü hangisidir?", opts: ["c₁e^(2x)+c₂e^(3x)", "c₁e^(−2x)+c₂e^(−3x)", "c₁e^(6x)+c₂e^(−x)", "(c₁+c₂x)e^(3x)", "c₁cos2x+c₂sin3x"], ans: 0, sol: "Karakteristik denklem r²−5r+6=0 kökleri r₁=2, r₂=3 olduğundan y = c₁e^(2x) + c₂e^(3x)." },
+      { q: "(2x + y)dx + (x + 2y)dy = 0 tam diferansiyel denkleminin genel çözümü nedir?", opts: ["x² + xy + y² = c", "x² − xy + y² = c", "2x² + y² = c", "xy + y² = c", "x² + 2xy = c"], ans: 0, sol: "∂M/∂y = 1 = ∂N/∂x tamdır. ∫(2x+y)dx = x²+xy+g(y), türevi x+2y'ye eşitlenirse g(y)=y² bulunur." }
+    ],
+    analitik_geo: [
+      { q: "R³ uzayında u = (2, −1, 2) ve v = (1, 2, 0) vektörlerinin skaler çarpımı kaçtır?", opts: ["0", "1", "2", "4", "−2"], ans: 0, sol: "u·v = 2·1 + (−1)·2 + 2·0 = 2 − 2 + 0 = 0 (vektörler diktir)." },
+      { q: "3x − 4y + 12 = 0 doğrusunun başlangıç noktasına (0,0) uzaklığı kaç birimdir?", opts: ["12/5", "3", "4", "12/7", "5"], ans: 0, sol: "d = |3(0) − 4(0) + 12| / √(3² + (−4)²) = 12 / 5 birimdir." },
+      { q: "x² + y² − 6x + 8y = 0 çemberinin yarıçapı kaç birimdir?", opts: ["3", "4", "5", "7", "25"], ans: 2, sol: "(x−3)² + (y+4)² = 9 + 16 = 25 ⇒ r = √25 = 5 birimdir." }
+    ],
+    diziler_seriler: [
+      { q: "∑ (n=1'den ∞'a) (3 / 2ⁿ) geometrik serisinin toplamı kaçtır?", opts: ["3/2", "2", "3", "6", "∞"], ans: 2, sol: "İlk terim a₁ = 3/2 ve ortak çarpan r = 1/2 ⇒ Toplam = (3/2) / (1 − 1/2) = 3." },
+      { q: "(aₙ) aritmetik dizisinde a₅ = 14 ve a₁₁ = 32 ise ortak fark (d) kaçtır?", opts: ["2", "3", "4", "5", "6"], ans: 1, sol: "a₁₁ − a₅ = 6d ⇒ 32 − 14 = 18 = 6d ⇒ d = 3." },
+      { q: "∑ (1 / n^(3/2)) serisi için aşağıdakilerden hangisi doğrudur?", opts: ["Iraksaktır", "Yakınsaktır (p > 1)", "Alternedir", "Toplamı 0'dır", "Belirsizdir"], ans: 1, sol: "p-serisi testine göre p = 3/2 > 1 olduğu için seri yakınsaktır." }
+    ],
+    logaritma: [
+      { q: "log₂(x − 1) + log₂(x + 1) = 3 denklemini sağlayan x değeri kaçtır?", opts: ["2", "3", "4", "5", "9"], ans: 1, sol: "log₂(x² − 1) = 3 ⇒ x² − 1 = 8 ⇒ x² = 9. Tanım gereği x > 1 olduğundan x = 3." },
+      { q: "ln(e³) + log₅(125) − log(100) işleminin sonucu kaçtır?", opts: ["2", "3", "4", "5", "6"], ans: 2, sol: "3 + 3 − 2 = 4 bulunur." }
+    ],
+    alan_egitimi: [
+      { q: "Bir öğrencinin 1/3 + 1/4 = 2/7 şeklinde işlem yapması hangi kavram yanılgısına örnektir?", opts: ["Doğal sayı kurallarını kesirlere genelleme", "İşlem önceliği hatası", "Birim kesir algısı eksikliği", "Ondalık gösterim hatası", "Orantısal düşünme"], ans: 0, sol: "Öğrenci doğal sayılardaki toplama kuralını pay ve paydaya ayrı ayrı uygulayarak aşırı genelleme yapmıştır." },
+      { q: "Van Hiele geometrik düşünme düzeylerine göre şekilleri yalnızca bütün görünüşüne göre tanıyan öğrenci hangi düzeydedir?", opts: ["Düzey 0 (Görsel)", "Düzey 1 (Analitik)", "Düzey 2 (Yaşantıya Bağlı Çıkarım)", "Düzey 3 (Çıkarım)", "Düzey 4 (En Üst Düzey)"], ans: 0, sol: "Düzey 0 (Görsel dönem) öğrencileri şekilleri özelliklerine göre değil, dış görünüşlerine göre sınıflandırır." }
+    ]
+  };
+
+  /* Seçilen yeni konuda çözümlü hızlı test kutusu oluştur */
+  const host = document.getElementById("denemeler");
+  if (host) {
+    const box = document.createElement("div");
+    box.className = "card";
+    box.style.marginTop = "14px";
+    box.innerHTML = `
+      <div class="pill">🆕 YENİ EKLENEN KONULAR · ÇÖZÜMLÜ TEST</div>
+      <h3>📚 ÖABT & AYT Ek Konu Tarama Testi</h3>
+      <p class="muted small">Soyut Cebir, Diferansiyel Denklemler, Analitik Geometri, Seriler, Logaritma ve Alan Eğitimi sorularını anında çöz.</p>
+      <select id="mp139ExtraTopicPick" style="margin-bottom:8px;">
+        ${EXTRA_TOPICS.map(t => `<option value="${t.value}">${t.label}</option>`).join("")}
+      </select>
+      <div class="actions">
+        <button type="button" id="mp139LoadExtraQuiz">Seçili Konu Sorularını Getir</button>
+      </div>
+      <div id="mp139ExtraQuizHost" style="margin-top:10px;"></div>
+    `;
+    host.appendChild(box);
+
+    document.getElementById("mp139LoadExtraQuiz").addEventListener("click", function() {
+      const key = document.getElementById("mp139ExtraTopicPick").value;
+      const qs = NEW_TOPIC_QUESTIONS[key] || [];
+      const qHost = document.getElementById("mp139ExtraQuizHost");
+      qHost.innerHTML = qs.map((item, idx) => `
+        <div class="card" style="margin-bottom:10px;">
+          <strong>Soru ${idx + 1}:</strong> ${item.q}
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+            ${item.opts.map((opt, oIdx) => `
+              <button type="button" class="secondary" style="text-align:left;"
+                onclick="this.parentElement.nextElementSibling.style.display='block'; this.style.borderColor='${oIdx === item.ans ? '#22c55e' : '#ef4444'}';">
+                ${["A","B","C","D","E"][oIdx]}) ${opt}
+              </button>
+            `).join("")}
+          </div>
+          <div class="result" style="display:none;margin-top:8px;border-left:3px solid #22c55e;">
+            <strong>Doğru Cevap: ${["A","B","C","D","E"][item.ans]}</strong><br>${item.sol}
+          </div>
+        </div>
+      `).join("");
+    });
+  }
+})();
+</script>
+<!-- ==================== /PWA TAM EKRAN & YENİ KONU/SORU PAKETİ ==================== -->
 
 </body>
 </html>
