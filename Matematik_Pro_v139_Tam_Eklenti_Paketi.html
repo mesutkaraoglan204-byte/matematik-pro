@@ -1,0 +1,772 @@
+<!-- ==================== MATEMATİK PRO V139 TAM EKOSİSTEM PAKETİ ==================== -->
+<style>
+  #mp139-hub {
+    max-width: 960px;
+    margin: 24px auto 90px;
+    padding: 16px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #f8fafc;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  #mp139-hub * { box-sizing: border-box; }
+  .mp139-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .mp139-title {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #38bdf8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mp139-vip-badge {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.78rem;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .mp139-vip-badge.active {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #052e16;
+  }
+  .mp139-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0;
+  }
+  .mp139-tab {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mp139-tab.active {
+    background: #38bdf8;
+    color: #082f49;
+    border-color: #38bdf8;
+  }
+  .mp139-panel { display: none; }
+  .mp139-panel.active { display: block; }
+  .mp139-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .mp139-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .mp139-kpi {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .mp139-kpi strong {
+    display: block;
+    font-size: 1.35rem;
+    color: #38bdf8;
+  }
+  .mp139-kpi span {
+    font-size: 0.78rem;
+    color: #94a3b8;
+  }
+  .mp139-input, .mp139-select, .mp139-textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 0.9rem;
+    margin-top: 5px;
+    margin-bottom: 10px;
+  }
+  .mp139-btn {
+    background: #38bdf8;
+    color: #082f49;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+    margin-right: 6px;
+    margin-top: 4px;
+  }
+  .mp139-btn.green { background: #22c55e; color: #052e16; }
+  .mp139-btn.amber { background: #f59e0b; color: #0f172a; }
+  .mp139-btn.ghost { background: #334155; color: #f8fafc; }
+  .mp139-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #0f172a;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .mp139-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #22c55e);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .mp139-item {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 11px;
+    margin-bottom: 8px;
+  }
+  .mp139-lock-box {
+    border: 1px dashed #f59e0b;
+    background: rgba(245, 158, 11, 0.08);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .mp139-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .mp139-table th, .mp139-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #334155;
+    text-align: center;
+  }
+  .mp139-table th:first-child, .mp139-table td:first-child { text-align: left; }
+  .mp139-table input {
+    width: 54px;
+    padding: 5px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .mp139-canvas-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  #mp139-unit-canvas {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    max-width: 100%;
+  }
+</style>
+
+<section id="mp139-hub">
+  <div class="mp139-header">
+    <h2 class="mp139-title">🚀 Öğrenci Başarı & VIP Merkezi</h2>
+    <span id="mp139-vip-status" class="mp139-vip-badge" onclick="mp139SecretAdminTap()">🔒 Ücretsiz Sürüm</span>
+  </div>
+
+  <div class="mp139-tabs">
+    <button class="mp139-tab active" onclick="mp139SwitchTab('pano', this)">📅 Hedef & Seri</button>
+    <button class="mp139-tab" onclick="mp139SwitchTab('hata', this)">📕 Akıllı Hata Defteri</button>
+    <button class="mp139-tab" onclick="mp139SwitchTab('karne', this)">📊 Karne & Story Kartı</button>
+    <button class="mp139-tab" onclick="mp139SwitchTab('birim', this)">🧭 Birim Çember & Formül</button>
+    <button class="mp139-tab" onclick="mp139SwitchTab('vip', this)">👑 VIP & Yedekleme</button>
+  </div>
+
+  <!-- 1. HEDEF & SERİ PANOSU -->
+  <div id="mp139-panel-pano" class="mp139-panel active">
+    <div class="mp139-grid">
+      <div class="mp139-kpi"><strong id="mp139-days-left">--</strong><span>Sınava Kalan Gün</span></div>
+      <div class="mp139-kpi"><strong id="mp139-streak-count">1 🔥</strong><span>Çalışma Serisi</span></div>
+      <div class="mp139-kpi"><strong id="mp139-today-solved">0 / 50</strong><span>Bugünkü Soru Hedefi</span></div>
+    </div>
+
+    <div class="mp139-card" style="margin-top:12px;">
+      <strong>Günlük İlerleme Çubuğu</strong>
+      <div class="mp139-bar-bg"><div id="mp139-goal-bar" class="mp139-bar-fill"></div></div>
+      <div>
+        <button class="mp139-btn green" onclick="mp139AddSolved(5)">+5 Soru Ekle</button>
+        <button class="mp139-btn" onclick="mp139AddSolved(20)">+20 Soru Ekle</button>
+        <button class="mp139-btn ghost" onclick="mp139ResetToday()">Bugünü Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="mp139-card">
+      <strong>Sınav ve Hedef Ayarları</strong>
+      <div class="mp139-grid">
+        <div>
+          <label>Hedef Sınav</label>
+          <select id="mp139-exam-select" class="mp139-select" onchange="mp139SaveGoalSettings()">
+            <option value="ÖABT İlköğretim Matematik">ÖABT İlköğretim Matematik</option>
+            <option value="AYT Matematik">AYT Matematik</option>
+            <option value="TYT Matematik">TYT Matematik</option>
+            <option value="KPSS Matematik">KPSS Matematik</option>
+            <option value="AGS / Eğitim Bilimleri">AGS / Eğitim Bilimleri</option>
+          </select>
+        </div>
+        <div>
+          <label>Sınav Tarihi</label>
+          <input type="date" id="mp139-exam-date" class="mp139-input" onchange="mp139SaveGoalSettings()">
+        </div>
+        <div>
+          <label>Günlük Soru Hedefi</label>
+          <input type="number" id="mp139-daily-target" class="mp139-input" value="50" min="5" max="500" onchange="mp139SaveGoalSettings()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. AKILLI HATA DEFTERİ -->
+  <div id="mp139-panel-hata" class="mp139-panel">
+    <div class="mp139-card">
+      <strong>➕ Yanlış / Boş Soru Kaydet</strong>
+      <p style="font-size:0.82rem;color:#94a3b8;margin:4px 0 10px;">İlk 5 hata kaydı ücretsizdir. Sınırsız hata defteri ve tekrar modu VIP üyelikte açılır.</p>
+      <div class="mp139-grid">
+        <div>
+          <label>Konu</label>
+          <select id="mp139-err-topic" class="mp139-select">
+            <option>Analiz / Limit-Türev-İntegral</option>
+            <option>Cebir & Sayılar Teorisi</option>
+            <option>Geometri & Analitik</option>
+            <option>Trigonometri</option>
+            <option>Lineer Cebir & Soyut Mat.</option>
+            <option>Olasılık & İstatistik</option>
+            <option>Problemler & Temel Kavramlar</option>
+          </select>
+        </div>
+        <div>
+          <label>Doğru Cevap</label>
+          <select id="mp139-err-ans" class="mp139-select">
+            <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+          </select>
+        </div>
+      </div>
+      <label>Soru Özeti veya Hatırlatıcı Metin</label>
+      <textarea id="mp139-err-q" class="mp139-textarea" rows="2" placeholder="Örn: x->0 iken (sin3x)/x limitinde katsayıyı unuttum..."></textarea>
+      <label>Pratik Çözüm Notu</label>
+      <input type="text" id="mp139-err-note" class="mp139-input" placeholder="Örn: L'Hospital veya sin(ax)/bx = a/b kuralını uygula">
+      <button class="mp139-btn green" onclick="mp139AddError()">Hata Defterine Ekle</button>
+    </div>
+
+    <div id="mp139-err-list"></div>
+    <div id="mp139-err-lock" class="mp139-lock-box" style="display:none;">
+      <strong>🔒 Ücretsiz 5 Hata Kaydı Limitine Ulaştın</strong>
+      <p style="font-size:0.84rem;color:#cbd5e1;">Tüm yanlışlarını sınırsız kaydetmek ve sınav öncesi tekrar çözmek için VIP erişim kodunu etkinleştir.</p>
+      <button class="mp139-btn amber" onclick="mp139SwitchTab('vip', document.querySelectorAll('.mp139-tab')[4])">VIP Kodu Gir</button>
+    </div>
+  </div>
+
+  <!-- 3. KONU BAZLI KARNE & STORY KARTI -->
+  <div id="mp139-panel-karne" class="mp139-panel">
+    <div class="mp139-card">
+      <strong>📊 Deneme Konu & Hız Analizi</strong>
+      <div class="mp139-grid" style="margin-top:8px;">
+        <div>
+          <label>Sınav Adı</label>
+          <input type="text" id="mp139-rep-exam" class="mp139-input" value="ÖABT İlkmat Deneme #1">
+        </div>
+        <div>
+          <label>Toplam Süre (Dakika)</label>
+          <input type="number" id="mp139-rep-mins" class="mp139-input" value="85" min="1">
+        </div>
+      </div>
+
+      <table class="mp139-table">
+        <thead>
+          <tr><th>Konu Alanı</th><th>Doğru</th><th>Yanlış</th><th>Net</th></tr>
+        </thead>
+        <tbody id="mp139-rep-tbody"></tbody>
+      </table>
+
+      <div class="mp139-grid" style="margin-top:12px;">
+        <div class="mp139-kpi"><strong id="mp139-rep-total-net">0.00</strong><span>Toplam Net</span></div>
+        <div class="mp139-kpi"><strong id="mp139-rep-acc">%0</strong><span>Başarı Oranı</span></div>
+        <div class="mp139-kpi"><strong id="mp139-rep-speed">0 sn</strong><span>Soru Başına Hız</span></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button class="mp139-btn green" onclick="mp139GenerateStoryCard()">📲 Instagram Story Kartı İndir (PNG)</button>
+      </div>
+      <canvas id="mp139-story-canvas" width="1080" height="1920" style="display:none;"></canvas>
+    </div>
+  </div>
+
+  <!-- 4. BİRİM ÇEMBER & FORMÜL SÖZLÜĞÜ -->
+  <div id="mp139-panel-birim" class="mp139-panel">
+    <div class="mp139-card">
+      <strong>🧭 İnteraktif Birim Çember Simülatörü</strong>
+      <div class="mp139-canvas-wrap" style="margin-top:10px;">
+        <canvas id="mp139-unit-canvas" width="300" height="300"></canvas>
+        <div style="width:100%;max-width:420px;">
+          <label>Açı Seç: <strong id="mp139-angle-label" style="color:#38bdf8;">30° (π/6)</strong></label>
+          <input type="range" id="mp139-angle-slider" min="0" max="360" value="30" style="width:100%;" oninput="mp139DrawUnitCircle()">
+        </div>
+        <div class="mp139-grid" style="width:100%;">
+          <div class="mp139-kpi"><strong id="mp139-val-sin">0.500</strong><span>sin(θ)</span></div>
+          <div class="mp139-kpi"><strong id="mp139-val-cos">0.866</strong><span>cos(θ)</span></div>
+          <div class="mp139-kpi"><strong id="mp139-val-tan">0.577</strong><span>tan(θ)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mp139-card">
+      <strong>⚡ Hızlı Formül & Teorem Sözlüğü</strong>
+      <input type="text" id="mp139-formula-search" class="mp139-input" placeholder="Konu veya formül ara (örn: türev, limit, seri, matris, olasılık)..." oninput="mp139RenderFormulas()">
+      <div id="mp139-formula-list"></div>
+    </div>
+  </div>
+
+  <!-- 5. VIP ERİŞİM, GENEL YEDEKLEME & YÖNETİCİ KOD ÜRETİCİ -->
+  <div id="mp139-panel-vip" class="mp139-panel">
+    <div class="mp139-card">
+      <strong>👑 Süreli VIP Üyelik Aktivasyonu</strong>
+      <p id="mp139-vip-desc" style="font-size:0.86rem;color:#cbd5e1;">VIP erişim kodu ile tüm deneme paketlerini, sınırsız Hata Defterini ve gelişmiş analiz araçlarını cihazında aktif edebilirsin.</p>
+      <label>VIP Erişim Anahtarın</label>
+      <input type="text" id="mp139-vip-code-input" class="mp139-input" placeholder="Örn: MPRO-90-4821-7K2">
+      <button class="mp139-btn amber" onclick="mp139ActivateVip()">Kodu Doğrula ve Aç</button>
+      <button class="mp139-btn ghost" onclick="mp139DeactivateVip()">Üyeliği Sıfırla</button>
+    </div>
+
+    <div class="mp139-card">
+      <strong>💾 Genel Uygulama Veri Yedekleme</strong>
+      <p style="font-size:0.82rem;color:#94a3b8;">Tüm hata defteri kayıtlarını, hedeflerini ve tarayıcı verilerini tek bir JSON dosyası olarak yedekleyip geri yükleyebilirsin.</p>
+      <button class="mp139-btn" onclick="mp139ExportAllData()">⬇ Tüm Verileri Yedekle (.json)</button>
+      <label class="mp139-btn ghost" style="display:inline-block;">
+        ⬆ Yedeği Geri Yükle
+        <input type="file" accept=".json" style="display:none;" onchange="mp139ImportAllData(event)">
+      </label>
+    </div>
+
+    <div id="mp139-admin-box" class="mp139-card" style="display:none;border-color:#22c55e;">
+      <strong style="color:#22c55e;">🛠 Yönetici VIP Kod Üretici (Sadece Senin İçin)</strong>
+      <p style="font-size:0.82rem;color:#94a3b8;">Öğrenciye satacağın süreye göre geçerli şifre üret:</p>
+      <button class="mp139-btn green" onclick="mp139GenerateAdminCode(30)">30 Günlük Kod Üret</button>
+      <button class="mp139-btn green" onclick="mp139GenerateAdminCode(90)">90 Günlük Kod Üret</button>
+      <button class="mp139-btn green" onclick="mp139GenerateAdminCode(365)">365 Günlük (Sezonluk) Kod Üret</button>
+      <input type="text" id="mp139-generated-code" class="mp139-input" readonly placeholder="Üretilen kod burada görünür">
+    </div>
+  </div>
+</section>
+
+<script>
+(function() {
+  const LS_PREFIX = "mp139_";
+  const SECRET_SALT = 462027;
+  let adminTapCount = 0;
+
+  const DEFAULT_TOPICS = [
+    { name: "Analiz / Limit-Türev-İntegral", d: 10, y: 2 },
+    { name: "Cebir & Sayılar Teorisi", d: 8, y: 1 },
+    { name: "Geometri & Analitik", d: 7, y: 3 },
+    { name: "Lineer Cebir & Soyut Mat.", d: 6, y: 2 },
+    { name: "Olasılık & İstatistik", d: 4, y: 1 },
+    { name: "Alan Eğitimi / Problemler", d: 5, y: 1 }
+  ];
+
+  const FORMULAS = [
+    { tag: "Analiz", title: "Önemli Limit Kalıpları", body: "lim(x→0) sin(ax)/(bx) = a/b  |  lim(x→∞) (1 + a/x)^(bx) = e^(ab)" },
+    { tag: "Analiz", title: "Leibniz İntegral Türevi", body: "d/dx [∫(u(x)→v(x)) f(t)dt] = f(v(x))·v'(x) − f(u(x))·u'(x)" },
+    { tag: "Seriler", title: "p-Serisi Yakınsaklık Testi", body: "∑ (1 / n^p) serisi p > 1 ise yakınsak, p ≤ 1 ise ıraksaktır." },
+    { tag: "Trigonometri", title: "Yarım Açı Formülleri", body: "sin(2x) = 2sinx·cosx  |  cos(2x) = cos²x − sin²x = 2cos²x − 1" },
+    { tag: "Lineer Cebir", title: "Özdeğer Özellikleri", body: "Özdeğerler toplamı = İz(A) (köşegen toplamı)  |  Özdeğerler çarpımı = det(A)" },
+    { tag: "Sayılar Teorisi", title: "Euler Totient & Fermat", body: "p asal ise a^(p−1) ≡ 1 (mod p). Genel hâli: a^φ(n) ≡ 1 (mod n), ebob(a,n)=1" },
+    { tag: "Olasılık", title: "Bayes Teoremi", body: "P(A|B) = [P(B|A) · P(A)] / P(B)" }
+  ];
+
+  window.mp139SwitchTab = function(tabName, btnEl) {
+    document.querySelectorAll(".mp139-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".mp139-tab").forEach(b => b.classList.remove("active"));
+    const target = document.getElementById("mp139-panel-" + tabName);
+    if (target) target.classList.add("active");
+    if (btnEl) btnEl.classList.add("active");
+    if (tabName === "birim") mp139DrawUnitCircle();
+  };
+
+  function mp139IsVip() {
+    const exp = Number(localStorage.getItem(LS_PREFIX + "vip_expiry") || 0);
+    return exp > Date.now();
+  }
+
+  function mp139RefreshVipUI() {
+    const badge = document.getElementById("mp139-vip-status");
+    const desc = document.getElementById("mp139-vip-desc");
+    const exp = Number(localStorage.getItem(LS_PREFIX + "vip_expiry") || 0);
+    if (exp > Date.now()) {
+      const daysLeft = Math.ceil((exp - Date.now()) / 86400000);
+      badge.textContent = "👑 VIP Aktif (" + daysLeft + " gün)";
+      badge.classList.add("active");
+      if (desc) desc.textContent = "VIP üyeliğin aktif! Kalan süren: " + daysLeft + " gün. Tüm modüller açık.";
+    } else {
+      badge.textContent = "🔒 Ücretsiz Sürüm";
+      badge.classList.remove("active");
+      if (desc) desc.textContent = "VIP erişim kodu ile tüm deneme paketlerini ve sınırsız Hata Defterini aktif edebilirsin.";
+    }
+    mp139RenderErrors();
+  }
+
+  window.mp139SecretAdminTap = function() {
+    adminTapCount++;
+    if (adminTapCount >= 5) {
+      const box = document.getElementById("mp139-admin-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+      adminTapCount = 0;
+    }
+  };
+
+  window.mp139GenerateAdminCode = function(days) {
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    const check = ((days * 37 + rand + SECRET_SALT) % 9973).toString(36).toUpperCase();
+    const code = "MPRO-" + days + "-" + rand + "-" + check;
+    document.getElementById("mp139-generated-code").value = code;
+  };
+
+  window.mp139ActivateVip = function() {
+    const raw = document.getElementById("mp139-vip-code-input").value.trim().toUpperCase();
+    const parts = raw.split("-");
+    if (parts.length === 4 && parts[0] === "MPRO") {
+      const days = Number(parts[1]);
+      const rand = Number(parts[2]);
+      const expectedCheck = ((days * 37 + rand + SECRET_SALT) % 9973).toString(36).toUpperCase();
+      if ([30, 90, 365].includes(days) && parts[3] === expectedCheck) {
+        const expiry = Date.now() + days * 86400000;
+        localStorage.setItem(LS_PREFIX + "vip_expiry", String(expiry));
+        alert("Tebrikler! " + days + " günlük VIP erişimin aktif edildi.");
+        mp139RefreshVipUI();
+        return;
+      }
+    }
+    alert("Geçersiz VIP erişim kodu. Lütfen kodu kontrol edip tekrar dene.");
+  };
+
+  window.mp139DeactivateVip = function() {
+    localStorage.removeItem(LS_PREFIX + "vip_expiry");
+    mp139RefreshVipUI();
+  };
+
+  window.mp139ExportAllData = function() {
+    const dump = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      dump[k] = localStorage.getItem(k);
+    }
+    const blob = new Blob([JSON.stringify(dump, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Matematik_Pro_Tam_Yedek_" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+  };
+
+  window.mp139ImportAllData = function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const data = JSON.parse(ev.target.result);
+        Object.keys(data).forEach(k => localStorage.setItem(k, data[k]));
+        alert("Yedek başarıyla geri yüklendi! Sayfa yenileniyor...");
+        location.reload();
+      } catch (err) {
+        alert("Geçersiz yedek dosyası.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  function mp139InitGoal() {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const lastDay = localStorage.getItem(LS_PREFIX + "last_day");
+    let streak = Number(localStorage.getItem(LS_PREFIX + "streak") || 1);
+
+    if (lastDay && lastDay !== todayStr) {
+      const diffDays = Math.round((new Date(todayStr) - new Date(lastDay)) / 86400000);
+      if (diffDays === 1) streak += 1;
+      else if (diffDays > 1) streak = 1;
+      localStorage.setItem(LS_PREFIX + "solved_" + todayStr, "0");
+    }
+    localStorage.setItem(LS_PREFIX + "last_day", todayStr);
+    localStorage.setItem(LS_PREFIX + "streak", String(streak));
+
+    const savedExam = localStorage.getItem(LS_PREFIX + "exam_name");
+    const savedDate = localStorage.getItem(LS_PREFIX + "exam_date") || "2027-07-18";
+    const savedTarget = localStorage.getItem(LS_PREFIX + "daily_target") || "50";
+
+    if (savedExam) document.getElementById("mp139-exam-select").value = savedExam;
+    document.getElementById("mp139-exam-date").value = savedDate;
+    document.getElementById("mp139-daily-target").value = savedTarget;
+
+    mp139UpdateGoalUI();
+  }
+
+  window.mp139SaveGoalSettings = function() {
+    localStorage.setItem(LS_PREFIX + "exam_name", document.getElementById("mp139-exam-select").value);
+    localStorage.setItem(LS_PREFIX + "exam_date", document.getElementById("mp139-exam-date").value);
+    localStorage.setItem(LS_PREFIX + "daily_target", document.getElementById("mp139-daily-target").value);
+    mp139UpdateGoalUI();
+  };
+
+  window.mp139AddSolved = function(n) {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const cur = Number(localStorage.getItem(LS_PREFIX + "solved_" + todayStr) || 0);
+    localStorage.setItem(LS_PREFIX + "solved_" + todayStr, String(cur + n));
+    mp139UpdateGoalUI();
+  };
+
+  window.mp139ResetToday = function() {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    localStorage.setItem(LS_PREFIX + "solved_" + todayStr, "0");
+    mp139UpdateGoalUI();
+  };
+
+  function mp139UpdateGoalUI() {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const solved = Number(localStorage.getItem(LS_PREFIX + "solved_" + todayStr) || 0);
+    const target = Math.max(1, Number(document.getElementById("mp139-daily-target").value || 50));
+    const examDate = document.getElementById("mp139-exam-date").value;
+    const streak = localStorage.getItem(LS_PREFIX + "streak") || "1";
+
+    let daysLeft = "--";
+    if (examDate) {
+      const diff = Math.ceil((new Date(examDate) - new Date()) / 86400000);
+      daysLeft = diff > 0 ? diff + " Gün" : "Sınav Günü!";
+    }
+    document.getElementById("mp139-days-left").textContent = daysLeft;
+    document.getElementById("mp139-streak-count").textContent = streak + " Gün 🔥";
+    document.getElementById("mp139-today-solved").textContent = solved + " / " + target;
+    document.getElementById("mp139-goal-bar").style.width = Math.min(100, Math.round((solved / target) * 100)) + "%";
+  }
+
+  function mp139GetErrors() {
+    try { return JSON.parse(localStorage.getItem(LS_PREFIX + "errors") || "[]"); }
+    catch (e) { return []; }
+  }
+
+  window.mp139AddError = function() {
+    const list = mp139GetErrors();
+    if (!mp139IsVip() && list.length >= 5) {
+      document.getElementById("mp139-err-lock").style.display = "block";
+      alert("Ücretsiz 5 hata kaydı limitine ulaştın. Sınırsız kayıt için VIP kodu gir.");
+      return;
+    }
+    const topic = document.getElementById("mp139-err-topic").value;
+    const ans = document.getElementById("mp139-err-ans").value;
+    const q = document.getElementById("mp139-err-q").value.trim();
+    const note = document.getElementById("mp139-err-note").value.trim();
+    if (!q) { alert("Lütfen soru özetini yaz."); return; }
+
+    list.unshift({ id: Date.now(), topic, ans, q, note, showAns: false });
+    localStorage.setItem(LS_PREFIX + "errors", JSON.stringify(list));
+    document.getElementById("mp139-err-q").value = "";
+    document.getElementById("mp139-err-note").value = "";
+    mp139RenderErrors();
+  };
+
+  window.mp139ToggleErrorAns = function(id) {
+    const list = mp139GetErrors().map(item => item.id === id ? { ...item, showAns: !item.showAns } : item);
+    localStorage.setItem(LS_PREFIX + "errors", JSON.stringify(list));
+    mp139RenderErrors();
+  };
+
+  window.mp139RemoveError = function(id) {
+    const list = mp139GetErrors().filter(item => item.id !== id);
+    localStorage.setItem(LS_PREFIX + "errors", JSON.stringify(list));
+    mp139RenderErrors();
+  };
+
+  function mp139RenderErrors() {
+    const container = document.getElementById("mp139-err-list");
+    const lockBox = document.getElementById("mp139-err-lock");
+    const list = mp139GetErrors();
+    const isVip = mp139IsVip();
+
+    lockBox.style.display = (!isVip && list.length >= 5) ? "block" : "none";
+    if (!list.length) {
+      container.innerHTML = '<div class="mp139-item" style="color:#94a3b8;text-align:center;">Henüz hata defterine soru eklenmedi.</div>';
+      return;
+    }
+    container.innerHTML = list.map(item => `
+      <div class="mp139-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="color:#38bdf8;font-size:0.86rem;">${item.topic}</strong>
+          <button class="mp139-btn ghost" style="padding:4px 8px;font-size:0.75rem;" onclick="mp139RemoveError(${item.id})">✓ Öğrendim / Sil</button>
+        </div>
+        <p style="margin:6px 0;font-size:0.9rem;">${item.q}</p>
+        ${item.showAns
+          ? `<div style="background:#1e293b;padding:8px;border-radius:8px;font-size:0.84rem;color:#22c55e;"><strong>Doğru Cevap: ${item.ans}</strong>${item.note ? " · Not: " + item.note : ""}</div>`
+          : `<button class="mp139-btn" style="padding:5px 10px;font-size:0.78rem;" onclick="mp139ToggleErrorAns(${item.id})">Tekrar Çöz / Cevabı Göster</button>`
+        }
+      </div>
+    `).join("");
+  }
+
+  function mp139InitReport() {
+    const tbody = document.getElementById("mp139-rep-tbody");
+    tbody.innerHTML = DEFAULT_TOPICS.map((t, idx) => `
+      <tr>
+        <td>${t.name}</td>
+        <td><input type="number" min="0" value="${t.d}" data-idx="${idx}" data-type="d" oninput="mp139CalcReport()"></td>
+        <td><input type="number" min="0" value="${t.y}" data-idx="${idx}" data-type="y" oninput="mp139CalcReport()"></td>
+        <td id="mp139-rnet-${idx}" style="font-weight:700;color:#22c55e;">0.00</td>
+      </tr>
+    `).join("");
+    mp139CalcReport();
+  }
+
+  window.mp139CalcReport = function() {
+    let totD = 0, totY = 0;
+    DEFAULT_TOPICS.forEach((t, idx) => {
+      const d = Number(document.querySelector(`input[data-idx="${idx}"][data-type="d"]`).value) || 0;
+      const y = Number(document.querySelector(`input[data-idx="${idx}"][data-type="y"]`).value) || 0;
+      const net = d - y / 4;
+      document.getElementById("mp139-rnet-" + idx).textContent = net.toFixed(2);
+      totD += d;
+      totY += y;
+    });
+    const totNet = totD - totY / 4;
+    const attempted = totD + totY;
+    const acc = attempted > 0 ? Math.round((totD / attempted) * 100) : 0;
+    const mins = Math.max(1, Number(document.getElementById("mp139-rep-mins").value) || 60);
+    const secPerQ = attempted > 0 ? Math.round((mins * 60) / attempted) : 0;
+
+    document.getElementById("mp139-rep-total-net").textContent = totNet.toFixed(2);
+    document.getElementById("mp139-rep-acc").textContent = "%" + acc;
+    document.getElementById("mp139-rep-speed").textContent = secPerQ + " sn";
+  };
+
+  window.mp139GenerateStoryCard = function() {
+    const canvas = document.getElementById("mp139-story-canvas");
+    const ctx = canvas.getContext("2d");
+    const examTitle = document.getElementById("mp139-rep-exam").value || "Matematik Pro Denemesi";
+    const netText = document.getElementById("mp139-rep-total-net").textContent;
+    const accText = document.getElementById("mp139-rep-acc").textContent;
+    const speedText = document.getElementById("mp139-rep-speed").textContent;
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+    grad.addColorStop(0, "#0f172a");
+    grad.addColorStop(1, "#1e293b");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(70, 120, 940, 1680);
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 54px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("✦ MATEMATİK PRO ✦", 540, 260);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 46px sans-serif";
+    ctx.fillText(examTitle, 540, 380);
+
+    ctx.fillStyle = "#22c55e";
+    ctx.font = "bold 170px sans-serif";
+    ctx.fillText(netText + " NET", 540, 720);
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "44px sans-serif";
+    ctx.fillText("İsabet Oranı: " + accText + "   ·   Hız: " + speedText + "/soru", 540, 860);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "36px sans-serif";
+    ctx.fillText("Hedefine adım adım yaklaşıyorsun! 🚀", 540, 1480);
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 38px sans-serif";
+    ctx.fillText("Matematik Pro Uygulaması ile Çözüldü", 540, 1660);
+
+    const link = document.createElement("a");
+    link.download = "Matematik_Pro_Sonuc_Karti.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  window.mp139DrawUnitCircle = function() {
+    const canvas = document.getElementById("mp139-unit-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const deg = Number(document.getElementById("mp139-angle-slider").value);
+    const rad = (deg * Math.PI) / 180;
+    const cx = 150, cy = 150, r = 110;
+
+    ctx.clearRect(0, 0, 300, 300);
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(15, cy); ctx.lineTo(285, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, 15); ctx.lineTo(cx, 285); ctx.stroke();
+
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+    const px = cx + r * Math.cos(rad);
+    const py = cy - r * Math.sin(rad);
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = "#22c55e";
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, cy); ctx.stroke();
+    ctx.strokeStyle = "#f59e0b";
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cx, py); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+
+    const s = Math.sin(rad), c = Math.cos(rad);
+    const t = Math.abs(c) < 1e-4 ? "Tanımsız" : (s / c).toFixed(3);
+    document.getElementById("mp139-angle-label").textContent = deg + "° (" + (deg / 180).toFixed(2) + "π)";
+    document.getElementById("mp139-val-sin").textContent = s.toFixed(3);
+    document.getElementById("mp139-val-cos").textContent = c.toFixed(3);
+    document.getElementById("mp139-val-tan").textContent = t;
+  };
+
+  window.mp139RenderFormulas = function() {
+    const q = (document.getElementById("mp139-formula-search").value || "").toLowerCase();
+    const list = document.getElementById("mp139-formula-list");
+    const filtered = FORMULAS.filter(f =>
+      f.tag.toLowerCase().includes(q) || f.title.toLowerCase().includes(q) || f.body.toLowerCase().includes(q)
+    );
+    list.innerHTML = filtered.map(f => `
+      <div class="mp139-item">
+        <span style="font-size:0.75rem;color:#38bdf8;font-weight:700;">[${f.tag}]</span>
+        <strong style="margin-left:6px;font-size:0.9rem;">${f.title}</strong>
+        <div style="margin-top:4px;font-family:monospace;font-size:0.86rem;color:#e2e8f0;">${f.body}</div>
+      </div>
+    `).join("");
+  };
+
+  mp139InitGoal();
+  mp139RefreshVipUI();
+  mp139InitReport();
+  mp139DrawUnitCircle();
+  mp139RenderFormulas();
+})();
+</script>
